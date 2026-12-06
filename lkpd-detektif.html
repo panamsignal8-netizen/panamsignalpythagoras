@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Markas Detektif Pythagoras</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#5e3716;--paper:#fff6dc;--gold:#f5a83a;--green:#278a35;--red:#c8402f;--ink:#3b2314;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:linear-gradient(#97d8f4 0,#c9ecf7 34%,#7fd16d 34.1%,#5dba4f 66%,#d4b670 88%,#b88a4a 100%) fixed;font:17px/1.5 Nunito,system-ui,sans-serif;color:var(--paper);min-height:100vh}
+h1,h2,h3{font-family:"Pixelify Sans",monospace;font-weight:700;margin:0;line-height:1.2}
+.wrap{max-width:1020px;margin:0 auto;padding:18px 14px 40px}
+header.top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px;background:linear-gradient(#9b5d2e,#653d1a);border:3px solid #3b2314;border-radius:14px;padding:10px 16px;box-shadow:0 4px 0 #3b2314}
+header.top h1{font-size:clamp(22px,4.5vw,32px);color:#fff6dc;text-shadow:0 3px 0 #3b2314}.sub{color:#f1dfb4;margin:2px 0 0}
+.file{background:var(--paper);color:var(--ink);border:3px solid #3b2314;border-radius:16px;box-shadow:0 5px 0 #3b2314;padding:18px}
+.file h2{font-size:24px;margin-bottom:8px}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input[type=text],input[type=password],select,#a1{width:100%;font:inherit;padding:10px;border:2px solid #b99a63;border-radius:10px;background:#fffdf5;color:var(--ink)}
+input:disabled,select:disabled{background:#e6e9f0;color:#5a6680}
+.members{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+button,.btn{font:inherit;font-weight:700;cursor:pointer;border:3px solid #3b2314;border-radius:12px;padding:10px 16px;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #3b2314;display:inline-block}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #3b2314}
+button.alt,.btn.alt{background:#f1dfb4}button.go{background:var(--green);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #4aa8ff;outline-offset:2px}
+.err{color:var(--red);font-weight:700;min-height:1.4em;margin:8px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.hud{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center}
+.box{border:3px solid #3b2314;border-radius:6px;padding:6px 16px;text-align:center;background:#fff1c9}
+.box b{display:block;font:700 40px/1.1 "Pixelify Sans",monospace}.box span{font-size:14px}
+#tm.low{color:var(--red);animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.35}}
+.board{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start;margin-top:16px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:7px}
+.chip{padding:8px 0;text-align:center;border-radius:4px;box-shadow:none}
+.chip.ok{background:var(--green);color:#fff}.chip.bad{background:var(--red);color:#fff}.chip.on{outline:3px solid #4aa8ff}
+.tag{display:inline-block;padding:3px 10px;border-radius:3px;color:#fff;font-weight:700;font-size:14px}
+.m1{background:var(--green)}.m2{background:#2a74d0}.m3{background:#b3650d}.m4{background:var(--red)}
+.pick{margin:12px 0;padding:10px 14px;border:3px dashed var(--ink);border-radius:4px;background:#fff1c9;font-weight:700}
+.up{margin-top:16px;padding:12px 14px;border:3px solid var(--ink);border-radius:4px;background:#e9f1ff}
+.up p{margin:4px 0 8px}.pv{display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.pv img{max-height:110px;max-width:100%;border:3px solid var(--ink);border-radius:4px;background:#fff}
+.fi{width:84px;height:84px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:4px;background:#fff;font:700 22px "Pixelify Sans",monospace}
+.msg{min-height:1.6em;font-weight:700;margin-top:10px}.msg.good{color:var(--green)}.msg.no{color:var(--red)}
+.lives{letter-spacing:4px;color:var(--red);font-size:20px}
+.ov{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#8a5a2b,#2b170a 75%);z-index:9;display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));overflow:hidden}
+.ov.show{display:flex}
+.bg{position:absolute;inset:0;perspective:700px;transform-style:preserve-3d;pointer-events:none;transition:transform .2s}
+.cu{position:absolute;width:var(--s);height:var(--s);transform-style:preserve-3d;animation:spin linear infinite}
+.cu i{position:absolute;inset:0;border:2px solid #e8a04477;background:#e8a04414}
+.cu .f{transform:translateZ(calc(var(--s)/2))}.cu .b{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}.cu .l{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}.cu .r{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.cu .t{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.cu .u{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+@keyframes spin{to{transform:rotateX(360deg) rotateY(360deg)}}
+.stage{flex:1;position:relative;display:flex;perspective:1300px;min-height:0}
+.sl{flex:1;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;gap:12px;max-width:940px;margin:0 auto;width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.sl>:first-child{margin-top:auto}.sl>:last-child{margin-bottom:auto}
+.sl.in{animation:flip .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes flip{from{opacity:0;transform:rotateY(-75deg) translateZ(-260px)}to{opacity:1;transform:none}}
+.sl h2{font-size:clamp(24px,5.5vw,46px);color:var(--gold);text-shadow:0 4px 0 #3b2314}
+.sl p{margin:0;font-size:clamp(16px,2.4vw,24px)}
+.big{font:700 clamp(54px,14vw,120px)/1 "Pixelify Sans",monospace;color:#fff;text-shadow:0 6px 0 #3b2314,0 0 30px #e8a04488}
+.stamp{border:4px solid #ff9b86;color:#ff9b86;padding:2px 16px;font:700 clamp(20px,4vw,34px) "Pixelify Sans",monospace;animation:stamp .5s .35s cubic-bezier(.3,1.6,.5,1) both}
+.stamp.ok{border-color:#58d6a4;color:#58d6a4}
+@keyframes stamp{from{opacity:0;transform:scale(3) rotate(-18deg)}to{opacity:1;transform:rotate(-5deg)}}
+.qrow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.pol{background:#fff9e9;color:var(--ink);padding:10px 10px 6px;border-radius:4px;box-shadow:0 18px 30px #000a;transform-style:preserve-3d;transition:transform .12s;max-width:min(320px,80vw)}
+.pol img{display:block;max-width:100%;max-height:260px;border-radius:2px}.pol span{display:block;font:700 15px "Pixelify Sans",monospace;margin-top:4px}
+.pol.file{width:230px;height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}.pol.file b{font:700 44px "Pixelify Sans",monospace;color:var(--green)}.pol.file span{overflow-wrap:anywhere}
+.txt{max-width:460px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.tri path,.tri polygon,.tri line{fill:none;stroke:var(--gold);stroke-width:3;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 2s ease forwards}
+.tri polygon.q1{animation-delay:.6s;fill:#2459a655}.tri polygon.q2{animation-delay:1s;fill:#16755755}.tri polygon.q3{animation-delay:1.4s;fill:#b8432b55}
+@keyframes draw{to{stroke-dashoffset:0}}
+.tri{width:min(260px,60vw);filter:drop-shadow(0 12px 10px #000a);animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:rotateY(18deg) rotateX(8deg)}}
+.ring{width:min(220px,55vw)}.ring circle{fill:none;stroke-width:14}.ring .bgc{stroke:#3b2314}.ring .fg{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:339.3;stroke-dashoffset:339.3;transform:rotate(-90deg);transform-origin:60px 60px;animation:ring 1.6s .3s ease forwards}
+@keyframes ring{to{stroke-dashoffset:var(--o)}}
+.wrapr{position:relative;display:grid;place-items:center}.wrapr .big{position:absolute;font-size:clamp(40px,10vw,72px)}
+.pb{height:8px;background:#3b2314;border-radius:4px;overflow:hidden;position:relative}.pb i{display:block;height:100%;background:var(--gold);width:0}
+.ctl{display:flex;gap:10px;justify-content:center;margin-top:10px;position:relative;flex-wrap:wrap;flex:none;z-index:3}.pb{flex:none}.ctl button{padding:8px 14px}
+canvas#cf{position:absolute;inset:0;pointer-events:none;z-index:2}
+.chart{width:100%;max-width:640px;height:auto;background:#fff;border:3px solid var(--ink);border-radius:4px;margin:6px 0}.rw{padding:8px 0;border-top:2px dashed #b99a63}
+ a.btn{text-decoration:none}.mk{margin-top:14px;padding:12px 14px;border:3px dashed var(--ink);border-radius:6px;background:#e9f1ff}.mk h3{font-size:20px}.mk table{width:100%;border-collapse:collapse;margin-top:8px}.mk td,.mk th{border:1px solid #b99a63;padding:4px 8px;text-align:left}.bdg{background:var(--red);color:#fff;border-radius:3px;padding:1px 8px;font-size:13px;vertical-align:middle}
+.keyb{margin-top:12px;padding:12px 14px;border:3px solid var(--green);border-radius:4px;background:#e6f6ee}.keyb ol{margin:6px 0 0;padding-left:22px}.keyb .k{font:700 22px "Pixelify Sans",monospace;color:var(--green)}
+.sync{font-size:14px;margin:6px 0 0}.sync.ok{color:var(--green)}.sync.no{color:#8a5a00}.dl{display:flex;gap:10px;flex-wrap:wrap}
+.cfm{padding:10px 14px;border:3px solid var(--red);border-radius:4px;background:#ffe9e3;margin-top:10px}
+.ovt{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;z-index:3;flex-wrap:wrap;font-weight:700;margin-bottom:8px}.ovt b{font:700 26px "Pixelify Sans",monospace;color:var(--gold)}
+#rkt table{width:100%;border-collapse:collapse;margin-top:8px}#rkt td,#rkt th{border:1px solid #b99a63;padding:4px 8px;text-align:left}
+@media(max-width:760px){.board{grid-template-columns:1fr}.hud{grid-template-columns:1fr 1fr}.hud>div:first-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+.hv{position:fixed;inset:0;z-index:8;background:#2b1a0d;color:#fff6dc;overflow:auto;padding:0 14px 20px}.hv[hidden]{display:none!important}
+.hvb{position:sticky;top:0;z-index:3;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:10px 0;background:#2b1a0d}
+.hvh{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;margin:4px 0 12px}.hvh h2{font-size:clamp(22px,4vw,34px);margin:0}
+.hvs{display:flex;gap:10px;flex-wrap:wrap}.hvs span{background:#5e3716;border:3px solid #f5a83a;border-radius:8px;padding:4px 12px;font-weight:800}.hvs b{font-size:1.25em;color:#f5a83a}
+.hg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.hc{background:#3b2314;border:3px solid #a8743a;border-radius:10px;padding:10px 12px;text-align:left}.hc.ok{border-color:#58d6a4}.hc h4{margin:6px 0 4px;font-size:18px}.hc p{margin:4px 0;font-size:15px;color:#f0dcb8}
+.hs{display:inline-block;padding:2px 10px;border-radius:5px;font-weight:800;font-size:14px}.hs.ok{background:#278a35}.hs.no{background:#c8402f}.hs.na{background:#6b5a48}
+.hth{display:block;width:100%;max-height:200px;object-fit:contain;background:#fff6dc;border-radius:6px;margin-top:6px;cursor:zoom-in}.hth.zm{position:fixed;inset:0;z-index:20;width:100vw;height:100vh;max-height:none;border-radius:0;background:#000d;cursor:zoom-out}
+[hidden]{display:none!important}html{background:#b88a4a}.mk{background:#fff0c4!important}.emb body{background:transparent}.emb header.top{display:none}.emb .wrap{padding-top:10px}
+/* Perbaikan HP: tidak ada geser ke samping; tiap baris tabel jadi kartu yang tersusun ke bawah */
+@media(max-width:760px){
+html,body{overflow-x:hidden;max-width:100%}
+.wrap{padding:10px 8px 40px}.file{padding:12px 10px;min-width:0}.mk{padding:10px 8px;min-width:0;overflow-wrap:anywhere}
+.mk h3{font-size:18px}
+table.kt,table.kt tbody,table.kt tr,table.kt td{display:block;width:100%}
+table.kt,table.kt tr,table.kt td,table.kt button{box-sizing:border-box;min-width:0}
+table.kt tr:first-child{display:none}
+table.kt tr{border:2px solid #b99a63;border-radius:12px;background:#fffdf5;padding:6px 10px;margin-top:10px}
+.mk table.kt td,#rkt table.kt td{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center;border:0;border-bottom:1px solid #eadbb5;padding:6px 0;font-size:15px;line-height:1.4}
+table.kt td::before{content:attr(data-l);font-weight:800;font-size:13px;opacity:.7}
+.mk table.kt td:last-child,#rkt table.kt td:last-child{border-bottom:0}
+.mk table.kt td.aksi,#rkt table.kt td.aksi{grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:8px}
+table.kt td.aksi::before{content:none}
+table.kt td.aksi button{width:100%;margin:0;padding:8px 6px;font-size:14px}
+table.kt td.aksi button:nth-child(3){grid-column:1/-1}
+table.kt td[data-l="Cetak halaman"]{display:block}
+table.kt td[data-l="Cetak halaman"]::before{display:block}
+table.kt td a{padding:0 4px;font-weight:800}
+}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="js/firebase-config.js"></script></head>
+<body><div class="wrap">
+<header class="top"><div><h1>Markas Detektif Pythagoras</h1><p class="sub">Cari jawaban di kartu fisik, foto kartunya, lalu isi angkanya di sini.</p></div></header>
+
+<section id="s1" class="file">
+<h2>Daftarkan tim detektif</h2>
+<label for="grp">Kelompok</label><select id="grp"></select>
+<label for="tn">Nama kelompok (wajib)</label><input type="text" id="tn" maxlength="40" autocomplete="off">
+<label>Anggota kelompok (minimal 2 nama, wajib)</label><div class="members" id="mem"></div>
+<p class="err" id="e1" role="alert"></p>
+<div class="row"><button class="go" id="start">Mulai misi</button><button class="alt" id="bn">Papan nilai kelas</button><button class="alt" id="rb" hidden>Reset kelompok (guru)</button></div>
+<div class="row" id="rr" hidden><input type="password" id="rc" placeholder="Kode guru" style="max-width:200px" autocomplete="off"><button id="rd">Hapus data kelompok ini</button></div>
+<p class="sub" style="color:#7a5a38">Waktu 15 menit mulai berjalan saat kamu menekan Mulai misi. Biodata tidak bisa diubah setelah itu.</p>
+<div class="mk" id="media"><h3>📥 Media Kartu Detektif <span class="bdg">CETAK SENDIRI</span></h3>
+<p style="margin:4px 0 0">Kartu fisik untuk LKPD ini sudah tersedia. Unduh PDF-nya, cetak, lalu gunting. Tiap kelompok cukup mencetak halamannya sendiri.</p>
+<div class="row" style="margin-top:8px"><a class="btn go" href="kartu-detektif-pythagoras.pdf" download="Kartu-Detektif-Pythagoras.pdf">Unduh PDF kartu</a><a class="btn alt" href="kartu-detektif-pythagoras.pdf" target="_blank" rel="noopener">Lihat PDF</a></div>
+<table class="kt"><tr><th>Kelompok</th><th>Kartu</th><th>Cetak halaman</th></tr>
+<tr><td data-l="Kelompok">1</td><td data-l="Kartu">#01 sampai #05</td><td data-l="Cetak halaman"><a href="kartu-detektif-pythagoras.pdf#page=1" target="_blank" rel="noopener">1</a> dan <a href="kartu-detektif-pythagoras.pdf#page=2" target="_blank" rel="noopener">2</a>, plus punggung kartu (hal. 5)</td></tr>
+<tr><td data-l="Kelompok">2</td><td data-l="Kartu">#06 sampai #10</td><td data-l="Cetak halaman"><a href="kartu-detektif-pythagoras.pdf#page=2" target="_blank" rel="noopener">2</a> dan <a href="kartu-detektif-pythagoras.pdf#page=3" target="_blank" rel="noopener">3</a>, plus punggung kartu (hal. 5)</td></tr>
+<tr><td data-l="Kelompok">3</td><td data-l="Kartu">#11 sampai #14, Kartu Rumus, Kartu Lencana</td><td data-l="Cetak halaman"><a href="kartu-detektif-pythagoras.pdf#page=3" target="_blank" rel="noopener">3</a> dan <a href="kartu-detektif-pythagoras.pdf#page=4" target="_blank" rel="noopener">4</a>, plus punggung kartu (hal. 5)</td></tr></table></div>
+<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Panel guru: rekap, edit nilai, ganti password</summary><div class="row"><input type="password" id="rkc" placeholder="Kode guru" style="max-width:200px" autocomplete="off"><button id="rk">Buka panel guru</button><button class="alt" id="rkd" hidden>Unduh rekap Excel</button></div><p class="sync" id="rkm"></p><div id="rkt"></div><div id="gp" hidden><h3 style="margin:14px 0 6px;font-size:17px">Ganti password guru</h3><div class="row" style="margin-top:0"><input type="password" id="np" placeholder="Password baru (min. 6 karakter)" style="max-width:280px" autocomplete="new-password"><button id="npb">Simpan password</button></div><p class="sync" id="npm"></p></div></details>
+</section>
+
+<section id="s3" hidden><div class="file"><h2>Papan nilai kelas</h2><p class="sub" style="color:#7a5a38" id="bm">Hanya untuk dilihat. Nilai hanya bisa diubah oleh guru.</p><h3 style="margin-top:12px;font-size:18px">Nilai tiap kelompok</h3><div id="bc1"></div><h3 style="margin-top:12px;font-size:18px">Perkembangan nilai selama mengerjakan</h3><div id="bc2"></div><h3 style="margin-top:12px;font-size:18px">Riwayat</h3><div id="bh"></div><div class="row"><button class="alt" id="bb">Kembali</button></div></div></section>
+<section id="s2" hidden>
+<div class="file"><div class="hud">
+<div><h2 id="hd"></h2><p class="sub" style="color:#7a5a38;margin:0" id="hm"></p></div>
+<div class="box"><span id="nlt">Nilai sementara</span><b id="nl">0</b><span id="nc"></span></div>
+<div class="box"><span>Sisa waktu</span><b id="tm">15:00</b></div>
+</div></div>
+<div class="board">
+<div class="file"><h3 style="margin-bottom:10px;font-size:19px">Berkas kasus</h3><p class="sync" id="kt" style="margin:0 0 8px"></p><div class="chips" id="chips"></div>
+<div class="row"><button class="go" id="fb">Selesai mengerjakan</button></div><div class="cfm" id="fc" hidden></div>
+<div class="row"><button class="go" id="pres" disabled>Presentasi otomatis</button></div><p id="pn" style="font-size:14px;margin:8px 0 0"></p>
+<div id="dlb" hidden><h3 style="margin:14px 0 6px;font-size:17px">Unduh nilai</h3><div class="dl"><button id="dw">Dokumen Word</button><button id="dx" class="alt">Excel</button></div><p class="sync" id="dm"></p><div class="row"><button class="alt" id="bn2">Papan nilai kelas</button></div><h3 style="margin:14px 0 6px;font-size:17px">Presentasi untuk guru</h3><p style="font-size:14px;margin:0 0 6px">Presentasi kelompokmu tersimpan otomatis di akun guru saat pengerjaan dan presentasi selesai. Tekan tombol ini bila ingin mengirim ulang.</p><div class="row" style="margin-top:0"><button class="go" id="sp">Kirim presentasi ke guru</button></div><p class="sync" id="spm"></p></div><p class="sync" id="sy"></p></div>
+<div class="file" id="q"></div>
+</div></section>
+<section id="gprs" class="file"><div class="mk" id="gpr" hidden><h3 id="gprh">🎬 Hasil dan presentasi kelompok</h3><p style="margin:4px 0 0" id="gprd">Lihat hasil LKPD dan presentasi kelompok yang sudah selesai.</p><div class="row" style="margin-top:8px"><button class="alt" id="gprr">Muat ulang daftar</button></div><p class="sync" id="gprm"></p><div id="gprl"></div></div></section>
+</div>
+
+<div class="hv" id="hv" hidden role="dialog" aria-label="Hasil LKPD kelompok"><div class="hvb"><button class="go" id="hvp">▶ Tayangkan presentasi</button><button class="alt" id="hvr">Muat ulang</button><button class="alt" id="hvf">Layar penuh</button><button class="alt" id="hvc">Tutup</button></div><div id="hvb"></div></div>
+<div class="ov" id="ov" role="dialog" aria-label="Presentasi hasil">
+<div class="bg" id="bg"></div><canvas id="cf"></canvas>
+<div class="ovt"><span id="pl">Presentasi · sisa waktu <b id="pt">15:00</b></span><span id="sn"></span><button class="go" id="pe">Selesai presentasi</button></div>
+<div class="stage"><div class="sl" id="sl"></div></div>
+<div class="pb"><i id="pbi"></i></div>
+<div class="ctl"><button class="alt" id="pv" aria-label="Slide sebelumnya">◀ Sebelumnya</button><button id="pp">Jeda</button><button class="go" id="nx" aria-label="Slide berikutnya">Lanjut ▶</button><button class="alt" id="fs">Layar penuh</button><button class="alt" id="cl">Sembunyikan</button></div>
+</div>
+
+<script>try{if(window.parent!==window)document.documentElement.classList.add("emb")}catch(e){}</script>
+<script>
+/* adaptor: pakai Firebase Realtime Database milik game dan unduhan biasa */
+(function(){
+ const FB=window.PP_FIREBASE||(window.parent&&window.parent!==window&&window.parent.PP_FIREBASE)||{};
+ const base=(FB.databaseURL||"").replace(/\/+$/,"")+"/"+(FB.root||"pythagoras")+"/lkpd_detektif/";
+ const J=async(p,m,b)=>{const r=await fetch(base+p+".json",{method:m,headers:{"Content-Type":"application/json"},body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()};
+ const snap=v=>({exists:v!=null,data:()=>v==null?undefined:v});
+ const RT={doc:p=>({get:async()=>snap(await J(p,"GET")),set:d=>J(p,"PUT",d),update:d=>J(p,"PATCH",d),delete:()=>J(p,"DELETE")}),
+  collection:c=>({get:async()=>{const v=(await J(c,"GET"))||{};return{docs:Object.keys(v).map(k=>({id:k,data:()=>v[k]}))}}})};
+ const DLX={save:async o=>{const b=o.data instanceof Blob?o.data:new Blob([o.data]);const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=o.filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return{status:"saved"}}};
+ window.claude={use:async n=>n==="db"?(FB.databaseURL?RT:null):n==="downloads"?DLX:null};
+})();
+</script>
+<script>
+const Q=[
+["Mengenal Sisi Segitiga",1,"","",["Sudut siku-siku ditandai kotak kecil, yaitu di A.","Sisi miring berhadapan dengan sudut siku-siku, jadi sisi miring = BC.","Hubungan Pythagoras: kuadrat sisi miring = jumlah kuadrat dua sisi lainnya, yaitu AB² + AC² = BC²."]],
+["Mencari Sisi Miring",2,"cm",5,["Diketahui: sisi tegak 3 cm, alas 4 cm. Ditanya: sisi miring c.","c² = 3² + 4² = 9 + 16 = 25","c = √25 = 5 cm"]],
+["Sisi yang Belum Diketahui",2,"cm",12,["Diketahui: sisi miring 13 cm, satu sisi siku-siku 5 cm. Ditanya: sisi siku-siku lain b.","b² = 13² − 5² = 169 − 25 = 144","b = √144 = 12 cm"]],
+["Tangga Bersandar di Rumah",2,"meter",8,["Diketahui: tangga (sisi miring) 10 m, jarak kaki tangga 6 m. Ditanya: tinggi t.","t² = 10² − 6² = 100 − 36 = 64","t = √64 = 8 meter"]],
+["Diagonal Layar",2,"cm",13,["Diketahui: layar 12 cm × 5 cm. Diagonal adalah sisi miring.","d² = 12² + 5² = 144 + 25 = 169","d = √169 = 13 cm"]],
+["Diagonal Lapangan",2,"meter",15,["Diketahui: lapangan 9 m × 12 m. Diagonal adalah sisi miring.","d² = 9² + 12² = 81 + 144 = 225","d = √225 = 15 meter"]],
+["Tinggi Tiang Bendera",2,"meter",24,["Diketahui: tali (sisi miring) 25 m, jarak patok 7 m. Ditanya: tinggi tiang t.","t² = 25² − 7² = 625 − 49 = 576","t = √576 = 24 meter"]],
+["Menyeberangi Taman",2,"meter",17,["Diketahui: taman 8 m × 15 m. Jarak sudut ke sudut adalah diagonal.","d² = 8² + 15² = 64 + 225 = 289","d = √289 = 17 meter"]],
+["Trapesium Siku-Siku",3,"cm",10,["Tarik garis tinggi bantu: tinggi 8 cm dan alas segitiga siku-siku = selisih sisi sejajar = 6 cm.","s² = 8² + 6² = 64 + 36 = 100","s = √100 = 10 cm"]],
+["Layang-Layang",3,"cm",20,["Diagonal tegak lurus di O, jadi segitiga AOB siku-siku di O dengan AO = 12 cm dan BO = 16 cm.","AB² = 12² + 16² = 144 + 256 = 400","AB = √400 = 20 cm"]],
+["Kabel Jembatan",3,"meter",29,["Jarak mendatar 20 m dan selisih tinggi 21 m adalah dua sisi siku-siku. Kabel adalah sisi miring.","k² = 20² + 21² = 400 + 441 = 841","k = √841 = 29 meter"]],
+["Diagonal Lantai",3,"meter",25,["Diketahui: lantai 15 m × 20 m. Garis diagonal adalah sisi miring.","d² = 15² + 20² = 225 + 400 = 625","d = √625 = 25 meter"]],
+["Bangun Gabungan",4,"cm",40,["Sisi miring segitiga: c² = 8² + 6² = 64 + 36 = 100, jadi c = 10 cm.","Sisi sambungan 6 cm ada di dalam bangun, tidak dihitung.","Keliling luar = 6 + 8 + 10 + (8 + 8) = 40 cm"]],
+["Menentukan Tinggi",4,"cm",16,["Gunakan segitiga ABD siku-siku di D: AB = 20 cm adalah sisi miring dan AD = 12 cm.","BD² = 20² − 12² = 400 − 144 = 256","BD = √256 = 16 cm"]]];
+const GR=[[0,4],[5,9],[10,13]],DUR=15*60*1000,DURP=15*60*1000,TEACHER="GURU2026";
+const MIS=["","Misi 1 · Mengenal segitiga","Misi 2 · Menemukan sisi","Misi 3 · Bangun datar","Misi 4 · Tantangan nyata"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n+1).padStart(2,"0");
+let VIEW=false,SAVED=null;
+let g=1,S=null,cur=0,B={},T=null,CT=null,PT=null,ps=0,NS=1,D=8000,paused=false,tick=0,mem={},R=[];
+const rg=()=>GR[g-1],idx=()=>{const r=rg(),o=[];for(let i=r[0];i<=r[1];i++)o.push(i);return o};
+const rd=n=>{try{return JSON.parse(localStorage.getItem("detektif2-k"+n))}catch(e){return null}};
+const wr=()=>{try{localStorage.setItem("detektif2-k"+g,JSON.stringify(S))}catch(e){}};
+/* penyimpanan file (IndexedDB, semua format) */
+const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open("detektif2",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+async function fput(k,b){mem[k]=b;try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction("f","readwrite");t.objectStore("f").put(b,k);t.oncomplete=res;t.onerror=rej})}catch(e){}}
+async function fget(k){if(mem[k])return mem[k];try{const d=await idb();return await new Promise((res,rej)=>{const q=d.transaction("f").objectStore("f").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=rej})}catch(e){return null}}
+async function fdel(k){delete mem[k];try{const d=await idb();await new Promise(res=>{const t=d.transaction("f","readwrite");t.objectStore("f").delete(k);t.oncomplete=res;t.onerror=res})}catch(e){}}
+const fk=i=>"g"+g+"-"+i;
+async function loadB(){B={};for(const i of idx()){const a=S.a[i];if(a&&a.fn){const b=await fget(fk(i));if(b)B[i]={url:URL.createObjectURL(b),name:a.fn,type:a.ft||""}}}}
+
+[1,2,3].forEach(n=>$("grp").add(new Option("Kelompok "+n+" · Kartu #"+pad(GR[n-1][0])+" sampai #"+pad(GR[n-1][1]),n)));
+for(let i=0;i<5;i++)$("mem").insertAdjacentHTML("beforeend",`<input type="text" aria-label="Anggota ${i+1}" placeholder="Anggota ${i+1}${i<2?" (wajib)":""}" maxlength="40" autocomplete="off">`);
+const mi=()=>[...$("mem").children];
+function fill(){const n=$("grp").value,d=rd(n),lock=!!(d&&d.t0);$("tn").value=d?d.team:"";$("tn").disabled=lock;mi().forEach((x,i)=>{x.value=d&&d.members[i]||"";x.disabled=lock});$("start").textContent=lock?"Lanjutkan misi":"Mulai misi";$("rb").hidden=!lock;$("rr").hidden=true;$("e1").textContent=""}
+$("grp").onchange=fill;fill();try{const nm=window.parent.PPStore.data.name;if(nm&&!mi()[0].value)mi()[0].value=nm}catch(e){}
+$("rb").onclick=()=>{$("rr").hidden=false;$("rc").focus()};
+$("rd").onclick=async()=>{if(!await okGuru($("rc").value))return $("e1").textContent="Kode guru salah.";const n=$("grp").value;try{localStorage.removeItem("detektif2-k"+n)}catch(e){}$("rc").value="";fill();$("e1").textContent="Data kelompok "+n+" dihapus."};
+$("start").onclick=async()=>{
+ g=+$("grp").value;const old=rd(g);
+ if(old&&old.t0)S=old;else{
+  const team=$("tn").value.trim(),members=mi().map(x=>x.value.trim()).filter(Boolean);
+  if(!team)return $("e1").textContent="Isi nama kelompok dulu.";
+  if(!mi()[0].value.trim()||!mi()[1].value.trim())return $("e1").textContent="Isi minimal dua anggota pertama.";
+  S={team,members,t0:Date.now(),a:{}};wr();}
+ $("e1").textContent="";await loadB();cur=idx()[0];
+ $("s1").hidden=true;$("s2").hidden=false;gprVis();draw();clearInterval(CT);if(!S.fin)CT=setInterval(clock,1000);clock();sync();
+};
+const left=()=>Math.max(0,S.t0+DUR-(S.fin||Date.now())),exp=()=>!S.fin&&Date.now()>=S.t0+DUR;
+const okc=()=>idx().filter(i=>S.a[i]&&S.a[i].ok).length;
+const res=i=>{const a=S.a[i];return !!a&&(a.ok||(a.w||0)>=3)};
+const done=()=>!!S.fin||exp();
+const nilai=()=>Math.round(okc()*100/idx().length);
+function clock(){if(S.fin){$("tm").textContent="Selesai";$("tm").className="";return}const l=left(),m=String(Math.floor(l/60000)).padStart(2,"0"),s=String(Math.floor(l%60000/1000)).padStart(2,"0");$("tm").textContent=m+":"+s;$("tm").className=l<120000?"low":"";if(l<=0)finish()}
+function draw(){
+ const ix=idx(),n=ix.length;
+ $("hd").textContent="Kelompok "+g+" · "+S.team;{const pg=[[1,2],[2,3],[3,4]][g-1];$("kt").innerHTML="📥 <a href=\"kartu-detektif-pythagoras.pdf#page="+pg[0]+"\" target=\"_blank\" rel=\"noopener\">Buka kartu kelompokmu (halaman "+pg[0]+" dan "+pg[1]+")</a>"}$("hm").textContent="Anggota: "+S.members.join(", ");
+ $("nl").textContent=nilai();$("nlt").textContent=done()?"Nilai akhir":"Nilai sementara";$("nc").textContent=okc()+" benar dari "+n+" soal";
+ $("chips").innerHTML=ix.map(i=>{const a=S.a[i];return `<button class="chip ${a&&a.ok?"ok":a&&a.w?"bad":"alt"} ${i===cur?"on":""}" data-i="${i}" aria-label="Kasus ${pad(i)}">${pad(i)}${B[i]?" 📎":""}</button>`}).join("");
+ [...$("chips").children].forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw()});
+ const dn=done();$("fb").disabled=dn;$("dlb").hidden=!dn;$("pres").disabled=!dn||!!S.pend;$("pres").textContent=S.pend?"Presentasi selesai":S.pt0?"Lanjutkan presentasi":"Presentasi otomatis";
+ $("pn").textContent=S.pend?"Presentasi selesai. Unduh nilai di atas.":dn?"Presentasi berdurasi 15 menit. Tekan Selesai presentasi jika sudah selesai lebih awal.":ix.every(res)?"Semua soal sudah terjawab. Tekan Selesai mengerjakan untuk menyudahi dan membuka presentasi.":"Tekan Selesai mengerjakan setelah soal terisi. Presentasi terbuka sesudahnya.";
+ const [t,m,u]=Q[cur],a=S.a[cur]||{w:0},lock=a.ok||a.w>=3||done(),k=pad(cur);
+ let fm;
+ if(cur===0){const v=(a.v||"||").split("|");const sel=(id,l,o,x)=>`<label for="${id}">${l}</label><select id="${id}" ${lock?"disabled":""}><option value="">Pilih</option>${o.map(y=>`<option ${y===x?"selected":""}>${y}</option>`).join("")}</select>`;
+  fm=sel("a1","Sudut siku-siku",["A","B","C"],v[0])+sel("a2","Sisi miring",["AB","AC","BC"],v[1])+sel("a3","Hubungan Pythagoras",["AB² + AC² = BC²","AB² + BC² = AC²","AC² + BC² = AB²"],v[2]);
+ }else fm=`<label for="a1">Jawaban dari kartu (${u})</label><input id="a1" inputmode="decimal" placeholder="Ketik angkanya saja" value="${esc(a.v||"")}" autocomplete="off" ${lock?"disabled":""}>`;
+ const b=B[cur],isimg=b&&(/^image\//.test(b.type)||/\.(jpe?g|png|gif|webp|heic|bmp)$/i.test(b.name));
+ const pv=b?`<div class="pv">${isimg?`<img src="${b.url}" alt="Foto Kartu ${k}">`:`<div class="fi">${esc((b.name.split(".").pop()||"file").slice(0,4).toUpperCase())}</div>`}<span>${esc(b.name)}</span></div>`:"";
+ let st="";
+ if(a.ok)st=`<div class="msg good" id="sm" role="status">✓ Cocok! Jawaban tepat dan sudah terkunci.</div>`;
+ else if(a.w>=3)st=`<div class="msg no" id="sm" role="status">✗ Salah 3 kali. Jawaban terkunci dan tidak bisa diubah. Lihat kunci dan caranya di bawah.</div>`;
+ else if(a.w>0)st=`<div class="msg no" id="sm" role="status">✗ Belum cocok. Baca ulang Kartu #${k}, perbaiki jawabanmu, lalu periksa lagi. Kunci dan cara muncul jika salah 3 kali.</div>`;
+ else st=`<div class="msg" id="sm" role="status"></div>`;
+ const kb=(a.w>=3||(done()&&!a.ok))?`<div class="keyb"><b>Kunci jawaban: <span class="k">${esc(keyt(cur))}</span></b><p style="margin:6px 0 0">Cara menyelesaikan:</p><ol>${Q[cur][4].map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:"";
+ $("q").innerHTML=`<span class="tag m${m}">${MIS[m]}</span><h2 style="margin-top:8px">Berkas kasus #${k}</h2><p style="margin:2px 0 0"><b>${t}</b></p>
+ <div class="pick">Ambil Kartu #${k} dari tumpukan kelompokmu, baca data buktinya, hitung, lalu isi di sini.</div>
+ <div class="up"><b>1. Unggah foto Kartu #${k}</b><p>Unggah kartu yang sesuai dengan soal ini, yaitu Kartu #${k}. Nomor kartu harus terlihat jelas. Semua format boleh: foto, PDF, Word, Excel, dan lainnya.</p>
+ <label class="btn alt" for="fi" style="margin:0">${b?"Ganti file":"Pilih atau ambil foto"}</label><input type="file" id="fi" hidden ${done()?"disabled":""}>${pv}<p class="msg" id="um" style="margin:6px 0 0"></p></div>
+ <h3 style="margin-top:16px;font-size:18px">2. Isi jawabanmu</h3>${fm}
+ <p style="margin:8px 0 0">Kesempatan salah tersisa: <span class="lives" aria-label="${Math.max(0,3-(a.w||0))} dari 3">${"♥".repeat(Math.max(0,3-(a.w||0)))}${"♡".repeat(Math.min(3,a.w||0))}</span></p>
+ <div class="row"><button class="go" id="ck" ${lock?"disabled":""}>Periksa jawaban</button></div>${st}${kb}`;
+ $("ck").onclick=check;$("fi").onchange=e=>up(e.target.files[0]);
+ const inp=$("a1");if(cur&&inp)inp.onkeydown=e=>{if(e.key==="Enter")check()};
+}
+const showSm=()=>{const m=$("sm");if(m)m.scrollIntoView({block:"nearest",behavior:"smooth"})};
+const warn=t=>{const m=$("sm");if(m){m.className="msg no";m.textContent=t;showSm()}};
+function check(){
+ if(done())return;const a0=S.a[cur]||{w:0};if(a0.ok||a0.w>=3)return;
+ let v,ok;
+ if(cur===0){v=[$("a1").value,$("a2").value,$("a3").value].join("|");if(v.split("|").some(x=>!x))return warn("Pilih ketiga bagian dulu.");ok=v==="A|BC|AB² + AC² = BC²"}
+ else{v=$("a1").value.trim();const n=Number(v.toLowerCase().replace(",",".").replace(/\s*(cm|m|meter)$/,""));if(!v||isNaN(n))return warn("Ketik angka hasilnya dulu.");ok=n===Q[cur][3]}
+ S.a[cur]={...a0,v,ok,w:(a0.w||0)+(ok?0:1)};(S.h=S.h||[]).push({m:+((Date.now()-S.t0)/60000).toFixed(1),n:nilai()});if(S.h.length>40)S.h.shift();wr();draw();sync();showSm();pubSoon()
+}
+async function up(f){
+ if(!f||done())return;
+ if(f.size>15e6)return $("um").textContent="File terlalu besar. Maksimal 15 MB.";
+ const a0=S.a[cur]||{w:0};if(B[cur])URL.revokeObjectURL(B[cur].url);
+ await fput(fk(cur),f);S.a[cur]={...a0,fn:f.name,ft:f.type||""};B[cur]={url:URL.createObjectURL(f),name:f.name,type:f.type||""};wr();draw();
+ $("um").textContent="✓ File tersimpan untuk Kartu #"+pad(cur)+".";$("um").className="msg good";pubSoon();
+}
+/* presentasi 3D otomatis */
+const grade=n=>n>=80?"MASTER DETECTIVE":n>=60?"DETEKTIF ANDAL":"DETEKTIF MAGANG";
+function pol(i){const b=B[i];if(!b&&VIEW&&S.a[i]&&S.a[i].fn)return `<div class="pol file"><b>${esc((S.a[i].fn.split(".").pop()||"file").slice(0,4).toUpperCase())}</b><span>${esc(S.a[i].fn)}</span></div>`;if(!b)return `<div class="pol file"><b>?</b><span>Foto Kartu #${pad(i)} belum diunggah</span></div>`;
+ if(/^image\//.test(b.type)||/\.(jpe?g|png|gif|webp|heic|bmp)$/i.test(b.name))return `<div class="pol"><img src="${b.url}" alt="Foto Kartu ${pad(i)}"><span>Kartu #${pad(i)}</span></div>`;
+ return `<div class="pol file"><b>${esc((b.name.split(".").pop()||"file").slice(0,4).toUpperCase())}</b><span>${esc(b.name)}</span></div>`}
+function slides(){
+ const ix=idx(),n=nilai(),L=[];
+ L.push(`<svg class="tri" viewBox="-30 -10 240 240" aria-hidden="true"><polygon class="q1" points="40,140 120,140 120,220 40,220"/><polygon class="q2" points="40,140 40,80 -20,80 -20,140"/><polygon class="q3" points="120,140 40,80 100,0 180,60"/><polygon points="40,140 120,140 40,80"/></svg><div class="stamp ok">KASUS DITUTUP</div><h2>Kelompok ${g}</h2><p class="big" style="font-size:clamp(28px,8vw,64px)">${esc(S.team)}</p><p>${S.members.map(esc).join(" · ")}</p>`);
+ L.push(`<h2>Nilai kelompok</h2><div class="wrapr"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bgc" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54" style="--o:${339.3*(1-n/100)}"/></svg><div class="big cnt" data-to="${n}">0</div></div><p>${okc()} benar dari ${ix.length} soal</p><p style="font-size:16px;color:#c9d3e6">Waktu mengerjakan ${used()} dari 15:00</p><div class="stamp ${n>=60?"ok":""}">${grade(n)}</div>`);
+ ix.forEach(i=>{const a=S.a[i]||{w:0},q=Q[i];const v=!a.v?"Belum diisi":i===0?a.v.split("|").join(" · "):a.v+" "+q[2];
+  L.push(`<span class="tag m${q[1]}">${MIS[q[1]]}</span><h2>Kartu #${pad(i)} · ${q[0]}</h2><div class="qrow">${pol(i)}<div class="txt"><div class="stamp ${a.ok?"ok":""}">${a.ok?"COCOK":"BELUM COCOK"}</div><p>Jawaban kelompok: <b>${esc(v)}</b></p><p style="font-size:16px;color:#c9d3e6">Salah ${a.w||0} kali · Kunci: <b>${esc(keyt(i))}</b></p><p style="font-size:15px;color:#c9d3e6;text-align:left">${q[4].map((x,j)=>(j+1)+". "+esc(x)).join("<br>")}</p></div></div>`)});
+ L.push(`<div class="stamp ok">${grade(n)}</div><h2>${esc(S.team)}</h2><div class="big cnt" data-to="${n}">0</div><p>Terima kasih, detektif! Nilai akhir kalian.</p>`);
+ return L;
+}
+function show(i){const L=slides();ps=(i+L.length)%L.length;NS=L.length;$("sn").textContent="Slide "+(ps+1)+" dari "+NS;const s=$("sl");s.innerHTML=L[ps];s.classList.remove("in");void s.offsetWidth;s.classList.add("in");tick=0;
+ s.querySelectorAll(".cnt").forEach(e=>{const to=+e.dataset.to,t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1500);e.textContent=Math.round(to*p);if(p<1)requestAnimationFrame(f)})(t0)});
+ s.querySelectorAll(".pol").forEach(p=>{p.onpointermove=e=>{const r=p.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;p.style.transform=`rotateY(${x*30}deg) rotateX(${-y*30}deg)`};p.onpointerleave=()=>p.style.transform=""});
+ if(ps===L.length-1)confetti();}
+function run(){clearInterval(T);D=Math.max(15000,Math.floor(DURP/slides().length));T=setInterval(()=>{if(paused)return;tick+=100;$("pbi").style.width=Math.min(100,tick*100/D)+"%";if(tick>=D){if(ps>=NS-1){paused=true;$("pp").textContent="Ulangi"}else show(ps+1)}},100)}
+function confetti(){const c=$("cf"),x=c.getContext("2d");c.width=c.offsetWidth;c.height=c.offsetHeight;const P=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*4,r:4+Math.random()*6,h:Math.random()*360,s:Math.random()*.2-.1,a:0}));let f=0;(function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30)*1.5;p.a+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.a*6);x.fillStyle=`hsl(${p.h},85%,60%)`;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);x.restore()});if(++f<260&&$("ov").classList.contains("show"))requestAnimationFrame(d);else x.clearRect(0,0,c.width,c.height)})()}
+$("bg").innerHTML=Array.from({length:8},(_,k)=>`<div class="cu" style="left:${6+k*12}%;top:${8+(k*37%72)}%;--s:${34+k*9}px;animation-duration:${16+k*3}s">${["f","b","l","r","t","u"].map(c=>`<i class="${c}"></i>`).join("")}</div>`).join("");
+$("ov").onpointermove=e=>{$("bg").style.transform=`rotateY(${(e.clientX/innerWidth-.5)*14}deg) rotateX(${-(e.clientY/innerHeight-.5)*14}deg)`};
+$("pres").onclick=()=>{if(!done()||S.pend)return;if(!S.pt0){S.pt0=Date.now();wr()}$("ov").classList.add("show");paused=false;$("pp").textContent="Jeda";show(ps);run();clearInterval(PT);PT=setInterval(pclock,1000);pclock()};
+$("pp").onclick=()=>{if($("pp").textContent==="Ulangi"){paused=false;$("pp").textContent="Jeda";show(0);return}paused=!paused;$("pp").textContent=paused?"Lanjut":"Jeda"};
+$("pv").onclick=()=>show(ps-1);$("nx").onclick=()=>show(ps+1);
+$("fs").onclick=()=>{try{$("ov").requestFullscreen()}catch(e){}};
+$("cl").onclick=()=>{$("ov").classList.remove("show");clearInterval(T);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}endView()};
+document.addEventListener("keydown",e=>{if(!$("ov").classList.contains("show"))return;if(e.key==="ArrowRight")show(ps+1);if(e.key==="ArrowLeft")show(ps-1);if(e.key==="Escape")$("cl").click();if(e.key===" "&&e.target.tagName!=="BUTTON"){e.preventDefault();$("pp").click()}});
+
+/* selesai, sinkron nilai, unduhan, rekap guru */
+const fmt=ms=>{const t=Math.round(ms/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+const used=()=>S.fin?fmt(S.fin-S.t0):"-";
+const ans=i=>{const a=S.a[i];return !a||!a.v?"Belum diisi":i===0?a.v.split("|").join(" · "):a.v+" "+Q[i][2]};
+const keyt=i=>i===0?"Sudut A · Sisi miring BC · AB² + AC² = BC²":Q[i][3]+" "+Q[i][2];
+const stat=i=>S.a[i]&&S.a[i].ok?"Benar":"Salah atau belum benar";
+const slug=t=>t.replace(/[^\w]+/g,"_").slice(0,30);
+const fname=ext=>"Nilai_Kelompok"+g+"_"+slug(S.team)+"."+ext;
+const rows=()=>idx().map(i=>[pad(i),Q[i][0],ans(i),stat(i),(S.a[i]&&S.a[i].w)||0,keyt(i),Q[i][4].join(" ")]);
+function finish(){clearInterval(CT);if(!S.fin)S.fin=Math.min(Date.now(),S.t0+DUR);wr();draw();clock();sync();publish();gprVis()}
+$("fb").onclick=()=>{const un=idx().filter(i=>!res(i)).length;$("fc").hidden=false;$("fc").innerHTML=`<b>Akhiri pengerjaan?</b><p style="margin:4px 0 8px">${un?un+" soal belum selesai. ":""}Setelah ini jawaban tidak bisa diubah dan waktu berhenti.</p><div class="row" style="margin:0"><button class="go" id="fy">Ya, selesai</button><button class="alt" id="fn">Batal</button></div>`;$("fy").onclick=()=>{$("fc").hidden=true;finish()};$("fn").onclick=()=>{$("fc").hidden=true}};
+async function sync(){
+ const el=$("sy"),r=rg();
+ const rec={kelompok:g,team:S.team,anggota:S.members.join(", "),kartu:"#"+pad(r[0])+"-#"+pad(r[1]),benar:okc(),total:idx().length,nilai:nilai(),waktu:S.fin?fmt(S.fin-S.t0):"",status:S.pend?"Presentasi selesai":S.fin?"Pengerjaan selesai":"Mengerjakan",diperbarui:new Date().toISOString(),riwayat:S.h||[],detail:idx().map(i=>({kartu:pad(i),jawaban:(S.a[i]&&S.a[i].v)||"",benar:!!(S.a[i]&&S.a[i].ok),salah:(S.a[i]&&S.a[i].w)||0}))};
+ try{const db=window.claude&&await window.claude.use("db");if(!db)throw 0;await db.doc("rekap/k"+g).set(rec);el.textContent="✓ Nilai tersinkron ke rekap guru";el.className="sync ok"}
+ catch(e){el.textContent="Sinkron online tidak aktif di tampilan ini. Nilai tersimpan di perangkat dan bisa diunduh sebagai file.";el.className="sync no"}
+}
+async function save(name,data,mid){const m=$(mid||"dm");try{const D=window.claude&&await window.claude.use("downloads");if(!D)throw {code:"tidak tersedia"};await D.save({filename:name,data});m.textContent="✓ "+name+" dikirim ke unduhan.";m.className="sync ok"}catch(e){m.textContent="Unduhan gagal atau dibatalkan"+(e&&e.code?" ("+e.code+")":"")+". Coba lagi.";m.className="sync no"}}
+const xe=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const wp=(t,b,sz)=>`<w:p><w:r><w:rPr>${b?"<w:b/>":""}${sz?`<w:sz w:val="${sz}"/>`:""}</w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r></w:p>`;
+const wt=(rows,ws,hdr)=>`<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(k=>`<w:${k} w:val="single" w:sz="4" w:color="444444"/>`).join("")}</w:tblBorders></w:tblPr><w:tblGrid>${ws.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${rows.map((r,i)=>`<w:tr>${r.map((c,j)=>`<w:tc><w:tcPr><w:tcW w:w="${ws[j]}" w:type="dxa"/></w:tcPr>${wp(c,(hdr&&i===0)||(!hdr&&j===0))}</w:tc>`).join("")}</w:tr>`).join("")}</w:tbl>`;
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=u=>{let c=-1;for(const b of u)c=crcT[(c^b)&255]^(c>>>8);return (~c)>>>0};
+function zip(files){const te=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const [n,d] of files){const nb=te.encode(n),db=te.encode(d),c=crc(db);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,c,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
+  parts.push(new Uint8Array(h.buffer),nb,db);
+  const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint32(16,c,true);e.setUint32(20,db.length,true);e.setUint32(24,db.length,true);e.setUint16(28,nb.length,true);e.setUint32(42,off,true);
+  cd.push(new Uint8Array(e.buffer),nb);off+=30+nb.length+db.length}
+ const csz=cd.reduce((a,x)=>a+x.length,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,csz,true);z.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(z.buffer)],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})}
+function docxBlob(){
+ const n=nilai(),r=rg(),X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ const idr=[["Kelompok",g],["Nama kelompok",S.team],["Anggota",S.members.join(", ")],["Kartu soal","#"+pad(r[0])+" sampai #"+pad(r[1])],["Waktu mengerjakan",used()+" dari 15:00"],["Jawaban benar",okc()+" dari "+idx().length],["Nilai akhir",n],["Predikat",grade(n)],["Tanggal",new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})]];
+ const body=wp("LEMBAR HASIL LKPD",1,36)+wp("Petualangan Matematika: Misi Teorema Pythagoras",0,24)+wt(idr,[3000,12000],false)+wp("",0)+wp("Rincian jawaban dan pembahasan",1,28)+wt([["Kartu","Soal","Jawaban kelompok","Status","Salah (kali)","Kunci jawaban","Cara menyelesaikan"],...rows()],[800,2400,2000,1600,900,2600,4700],true);
+ return zip([["[Content_Types].xml",X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],["_rels/.rels",X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],["word/document.xml",X+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="900" w:right="900" w:bottom="900" w:left="900" w:header="600" w:footer="600" w:gutter="0"/></w:sectPr></w:body></w:document>']])}
+$("dw").onclick=()=>save(fname("docx"),docxBlob());
+function xl(aoa,sheet,name,mid,cols){
+ if(window.XLSX){const ws=XLSX.utils.aoa_to_sheet(aoa),wb=XLSX.utils.book_new();ws["!cols"]=cols.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,sheet);save(name+".xlsx",XLSX.write(wb,{type:"array",bookType:"xlsx"}),mid)}
+ else save(name+".csv","\ufeff"+aoa.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\r\n"),mid)}
+$("dx").onclick=()=>{const r=rg();xl([["Kelompok",g],["Nama kelompok",S.team],["Anggota",S.members.join(", ")],["Kartu soal","#"+pad(r[0])+" - #"+pad(r[1])],["Waktu mengerjakan",used()],["Jawaban benar",okc()+" dari "+idx().length],["Nilai",nilai()],["Predikat",grade(nilai())],[],["Kartu","Soal","Jawaban kelompok","Status","Salah (kali)","Kunci jawaban","Cara menyelesaikan"],...rows()],"Nilai",fname("x").slice(0,-2),"dm",[18,28,22,20,12,34,70])};
+function pclock(){const l=Math.max(0,S.pt0+DURP-Date.now());$("pt").textContent=fmt(l);if(l<=0)endPres()}
+function endPres(){clearInterval(PT);clearInterval(T);if(!S.pend)S.pend=Date.now();wr();sync();publish();$("ov").classList.remove("show");try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}draw()}
+$("pe").onclick=()=>{if(VIEW){$("cl").click();return}const b=$("pe");if(b.dataset.c){delete b.dataset.c;b.textContent="Selesai presentasi";endPres();return}b.dataset.c=1;b.textContent="Yakin? Klik lagi untuk menyudahi";setTimeout(()=>{delete b.dataset.c;b.textContent="Selesai presentasi"},4000)};
+$("rk").onclick=async()=>{const m=$("rkm");if(!await okGuru($("rkc").value)){m.className="sync no";return m.textContent="Kode guru salah."}$("gp").hidden=false;showGpr(true);
+ try{const db=window.claude&&await window.claude.use("db");if(!db)throw 0;const q=await db.collection("rekap").get();R=q.docs.map(d=>d.data()).sort((a,b)=>a.kelompok-b.kelompok);
+  $("rkt").innerHTML=R.length?`<table class="kt"><tr><th>Kel.</th><th>Nama kelompok</th><th>Anggota</th><th>Nilai</th><th>Status</th><th>Edit (guru)</th></tr>${R.map(r=>`<tr><td data-l="Kelompok">${esc(r.kelompok)}</td><td data-l="Nama kelompok">${esc(r.team)}</td><td data-l="Anggota">${esc(r.anggota)}</td><td data-l="Nilai"><input type="number" min="0" max="100" value="${esc(r.nilai)}" data-k="${esc(r.kelompok)}" style="width:72px;padding:4px"></td><td data-l="Status">${esc(r.status)}</td><td class="aksi"><button data-s="${esc(r.kelompok)}">Simpan</button> <button class="alt" data-d="${esc(r.kelompok)}">Hapus</button></td></tr>`).join("")}</table>`:"Belum ada kelompok yang mengirim nilai.";
+  $("rkd").hidden=!R.length;m.textContent="";m.className="sync"}
+ catch(e){m.className="sync no";m.textContent="Rekap online belum aktif. Periksa aturan Firebase untuk jalur lkpd_detektif."}};
+$("rkd").onclick=()=>xl([["Kelompok","Nama kelompok","Anggota","Kartu","Benar","Total soal","Nilai","Waktu mengerjakan","Status"],...R.map(r=>[r.kelompok,r.team,r.anggota,r.kartu,r.benar,r.total,r.nilai,r.waktu,r.status])],"Rekap","Rekap_Nilai_LKPD_Pythagoras","rkm",[10,26,40,12,8,10,8,18,22]);
+
+/* password guru, panel guru, papan nilai */
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("detektif:"+t)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const dbx=async()=>{try{return window.claude&&await window.claude.use("db")}catch(e){return null}};
+async function gh(){const db=await dbx();
+ if(db){try{const d=await db.doc("config/guru").get();return d.exists?d.data().h:await sha(TEACHER)}catch(e){return null}}
+ try{return localStorage.getItem("detektif-guru")||await sha(TEACHER)}catch(e){return await sha(TEACHER)}}
+async function okGuru(pw){try{if(window.parent&&window.parent!==window&&window.parent.PPGuru&&window.parent.PPGuru.isGuru())return true}catch(e){}const h=await gh();return !!h&&h===await sha(pw)}
+async function setGuru(pw){const h=await sha(pw);let ok=false;const db=await dbx();if(db){try{await db.doc("config/guru").set({h});ok=true}catch(e){}}try{localStorage.setItem("detektif-guru",h)}catch(e){}return ok}
+$("npb").onclick=async()=>{const m=$("npm"),v=$("np").value;if(v.length<6){m.className="sync no";return m.textContent="Minimal 6 karakter."}
+ if(!await okGuru($("rkc").value)){m.className="sync no";return m.textContent="Buka panel guru dengan password lama dulu."}
+ const on=await setGuru(v);$("np").value="";$("rkc").value="";m.className="sync ok";m.textContent=on?"✓ Password diganti dan tersimpan online. Berlaku di semua perangkat.":"✓ Password diganti, tetapi hanya di perangkat ini karena penyimpanan online tidak aktif."};
+$("rkt").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const db=await dbx(),m=$("rkm");if(!db){m.className="sync no";return m.textContent="Penyimpanan online tidak aktif."}
+ try{if(b.dataset.s){const v=Math.max(0,Math.min(100,Math.round(+$("rkt").querySelector('input[data-k="'+b.dataset.s+'"]').value||0)));await db.doc("rekap/k"+b.dataset.s).update({nilai:v,koreksi:"guru",diperbarui:new Date().toISOString()})}else await db.doc("rekap/k"+b.dataset.d).delete();$("rk").click()}
+ catch(x){m.className="sync no";m.textContent="Gagal menyimpan. Hanya akun guru (editor) yang bisa mengubah."}};
+const COL=["#f5a83a","#3e8ee8","#43b040"];
+function charts(L){
+ const W=560,H=230,x0=44,y0=20,pw=W-x0-14,ph=H-y0-34;let bars="",lines="";
+ const grid=[0,25,50,75,100].map(v=>{const y=y0+ph-ph*v/100;return `<line x1="${x0}" x2="${W-10}" y1="${y}" y2="${y}" stroke="#d6dbe6"/><text x="${x0-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#7a5a38">${v}</text>`}).join("");
+ L.forEach(r=>{const i=(r.kelompok-1)%3,bw=pw/3-24,bx=x0+i*(pw/3)+12,v=Math.max(0,Math.min(100,+r.nilai||0)),h=ph*v/100;
+  bars+=`<rect x="${bx}" y="${y0+ph-h}" width="${bw}" height="${h}" fill="${COL[i]}"/><text x="${bx+bw/2}" y="${y0+ph-h-5}" text-anchor="middle" font-size="14" font-weight="700" fill="#172b43">${v}</text><text x="${bx+bw/2}" y="${H-12}" text-anchor="middle" font-size="12" fill="#172b43">Kel. ${esc(r.kelompok)}</text>`;
+  const hs=r.riwayat||[];if(hs.length)lines+=`<polyline points="${[{m:0,n:0},...hs].map(q=>(x0+pw*Math.min(q.m,15)/15)+","+(y0+ph-ph*q.n/100)).join(" ")}" fill="none" stroke="${COL[i]}" stroke-width="3"/><text x="${W-12}" y="${y0+ph-ph*hs[hs.length-1].n/100-5}" text-anchor="end" font-size="12" fill="#172b43">Kel. ${esc(r.kelompok)}</text>`});
+ const ax=`<text x="${x0}" y="${H-12}" font-size="11" fill="#7a5a38">menit 0</text><text x="${W-10}" y="${H-12}" text-anchor="end" font-size="11" fill="#7a5a38">menit 15</text>`;
+ return [`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik batang nilai kelompok">${grid}${bars}</svg>`,`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik garis perkembangan nilai">${grid}${lines}${ax}</svg>`]}
+let back="s1";
+async function papan(from){
+ back=from;$(from).hidden=true;$("s3").hidden=false;let L=[],on=true;const db=await dbx();
+ try{if(!db)throw 0;L=(await db.collection("rekap").get()).docs.map(d=>d.data())}catch(e){on=false;L=[1,2,3].map(n=>{const d=rd(n);if(!d)return null;const r=GR[n-1],t=r[1]-r[0]+1;let b=0;for(let i=r[0];i<=r[1];i++)if(d.a[i]&&d.a[i].ok)b++;return{kelompok:n,team:d.team,anggota:d.members.join(", "),nilai:Math.round(b*100/t),riwayat:d.h||[],status:d.pend?"Presentasi selesai":d.fin?"Pengerjaan selesai":"Mengerjakan"}}).filter(Boolean)}
+ L.sort((a,b)=>a.kelompok-b.kelompok);
+ $("bm").textContent=on?"Hanya untuk dilihat. Nilai hanya bisa diubah oleh guru.":"Penyimpanan online tidak aktif, jadi yang tampil hanya kelompok yang mengerjakan di perangkat ini.";
+ const c=charts(L);$("bc1").innerHTML=L.length?c[0]:"Belum ada data.";$("bc2").innerHTML=L.length?c[1]:"";
+ $("bh").innerHTML=L.map(r=>`<div class="rw"><b>Kelompok ${esc(r.kelompok)} · ${esc(r.team)}</b>, nilai ${esc(r.nilai)} (${esc(r.status||"")})<br><span>${esc(r.anggota||"")}</span><br>Riwayat: ${(r.riwayat||[]).map(p=>"menit "+p.m+" → "+p.n).join(" · ")||"belum ada"}</div>`).join("")}
+$("bn").onclick=()=>papan("s1");$("bn2").onclick=()=>papan("s2");$("bb").onclick=()=>{$("s3").hidden=true;$(back).hidden=false};
+
+/* simpan presentasi ke akun guru + guru menayangkan presentasi siswa */
+const compress=(blob,max=1000)=>new Promise(res=>{const u=URL.createObjectURL(blob),im=new Image();
+ im.onload=()=>{let d=null;try{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);d=c.toDataURL("image/jpeg",.7);if(d.length>240000)d=c.toDataURL("image/jpeg",.4);if(d.length>250000)d=null}catch(e){d=null}URL.revokeObjectURL(u);res(d)};
+ im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u});
+let ISG=false,pubBusy=false,pubAgain=false,pubT=0;const IC={};
+const pubSoon=()=>{clearTimeout(pubT);pubT=setTimeout(publish,2500)};
+async function publish(){
+ if(!S)return;
+ if(pubBusy){pubAgain=true;return}
+ pubBusy=true;const m=$("spm"),kel=g;if(m){m.textContent="Mengirim presentasi ke guru…";m.className="sync"}
+ try{const db=await dbx();if(!db)throw 0;
+  const imgs={};for(const i of idx()){const a=S.a[i];if(!a||!a.fn)continue;const key=kel+":"+i+":"+a.fn;if(IC[key]){imgs[i]=IC[key];continue}const b=await fget(fk(i));if(b&&(/^image\//.test(b.type||"")||/\.(jpe?g|png|gif|webp|bmp)$/i.test(a.fn))){const d=await compress(b);if(d){imgs[i]=d;IC[key]=d}}}
+  const now=new Date().toISOString(),r=rg();
+  await db.doc("pdata/k"+kel).set({g:kel,team:S.team,members:S.members,t0:S.t0,fin:S.fin||null,pend:S.pend||null,a:JSON.parse(JSON.stringify(S.a)),imgs,diperbarui:now});
+  await db.doc("pmeta/k"+kel).set({g:kel,team:S.team,anggota:S.members.join(", "),kartu:"#"+pad(r[0])+"-#"+pad(r[1]),nilai:nilai(),benar:okc(),total:idx().length,waktu:S.fin?fmt(S.fin-S.t0):"",status:S.pend?"Presentasi selesai":S.fin?"Pengerjaan selesai":"Mengerjakan",foto:Object.keys(imgs).length,diperbarui:now});
+  if(m){m.textContent="✓ Presentasi tersimpan di akun guru ("+Object.keys(imgs).length+" foto kartu ikut terkirim).";m.className="sync ok"}
+ }catch(e){if(m){m.textContent="Belum terkirim ke guru: penyimpanan online tidak aktif atau aturan Firebase belum dipublikasikan. Tekan Kirim presentasi ke guru untuk mencoba lagi.";m.className="sync no"}}
+ pubBusy=false;if(pubAgain){pubAgain=false;publish()}
+}
+$("sp").onclick=()=>publish();
+
+async function loadGpr(){
+ const m=$("gprm"),el=$("gprl");m.className="sync";m.textContent="Memuat…";
+ try{const db=await dbx();if(!db)throw 0;const q=await db.collection("pmeta").get();let L=q.docs.map(d=>d.data()).filter(Boolean).sort((a,b)=>a.g-b.g);if(!ISG)L=L.filter(r=>r.status!=="Mengerjakan");
+  el.innerHTML=L.length?`<table class="kt"><tr><th>Kel.</th><th>Nama kelompok</th><th>Nilai</th><th>Status</th><th>Dikirim</th><th>Aksi</th></tr>${L.map(r=>`<tr><td data-l="Kelompok">${esc(r.g)}</td><td data-l="Nama kelompok"><span>${esc(r.team)}<br><small>${esc(r.anggota||"")}</small></span></td><td data-l="Nilai">${esc(r.nilai)}</td><td data-l="Status">${esc(r.status||"")}${r.foto?" · "+esc(r.foto)+" foto":""}</td><td data-l="Dikirim"><small>${esc(new Date(r.diperbarui).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</small></td><td class="aksi"><button class="go" data-h="${esc(r.g)}">📋 Hasil LKPD</button> <button class="go" data-p="${esc(r.g)}">▶ Presentasi</button>${ISG?` <button class="alt" data-x="${esc(r.g)}">Hapus</button>`:""}</td></tr>`).join("")}</table>`:(ISG?"Belum ada presentasi yang dikirim siswa.":"Belum ada kelompok yang selesai. Cek lagi nanti.");
+  m.textContent=""}
+ catch(e){if(ISG){m.className="sync no";m.textContent="Daftar belum bisa dimuat: penyimpanan online tidak aktif atau aturan Firebase belum dipublikasikan."}else{m.textContent="";el.innerHTML="";$("gpr").hidden=true}}
+}
+const showGpr=t=>{if(t){ISG=true;$("gprh").innerHTML="🎬 Presentasi siswa <span class=\"bdg\">GURU</span>";$("gprd").textContent="Pilih kelompok, lihat hasil LKPD-nya, atau tayangkan presentasinya di IFP agar semua siswa bisa melihat."}$("gpr").hidden=false;loadGpr()};
+const gprVis=()=>{if(ISG)return;const w=$("gprs");if(!w)return;w.hidden=!(!S||S.fin)};
+$("gprr").onclick=loadGpr;
+$("gprl").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.x){if(!confirm("Hapus presentasi kelompok "+b.dataset.x+" dari akun guru?"))return;try{const db=await dbx();await db.doc("pdata/k"+b.dataset.x).delete();await db.doc("pmeta/k"+b.dataset.x).delete()}catch(x){}loadGpr();return}
+ if(b.dataset.h)return showHasil(+b.dataset.h);if(b.dataset.p)playRemote(+b.dataset.p)};
+async function loadRemote(n){
+ const db=await dbx();if(!db)throw 0;const d=await db.doc("pdata/k"+n).get();if(!d.exists)throw 1;const r=d.data();
+ const t0=r.t0||0;
+ return{g:+r.g||n,S:{team:r.team||"",members:Array.isArray(r.members)?r.members:Object.values(r.members||{}),t0,fin:Math.min(r.fin||Date.now(),t0+DUR),live:!r.fin,pend:r.pend||0,a:Object.assign({},r.a)},
+  B:Object.keys(r.imgs||{}).reduce((o,i)=>{if(r.imgs[i])o[i]={url:r.imgs[i],name:"foto-kartu.jpg",type:"image/jpeg"};return o},{})};
+}
+const gerr=(m,n,e)=>{m.className="sync no";m.textContent=e===1?"Data kelompok "+n+" tidak ditemukan.":"Data belum bisa dimuat. Periksa koneksi dan aturan Firebase."};
+async function playRemote(n){
+ const m=$("gprm");m.className="sync";m.textContent="Memuat presentasi…";
+ try{const R=await loadRemote(n);
+  if(!VIEW)SAVED={g,S,B};
+  VIEW=true;g=R.g;S=R.S;B=R.B;
+  m.textContent="";$("pl").style.display="none";$("hv").hidden=true;
+  $("ov").classList.add("show");paused=false;$("pp").textContent="Jeda";ps=0;show(0);run();clearInterval(PT);
+ }catch(e){gerr(m,n,e)}
+}
+function hasilHtml(){
+ const n=nilai(),ix=idx();
+ return `<div class="hvh"><div><h2>Kelompok ${g} · ${esc(S.team)}</h2><div>${S.members.map(esc).join(" · ")}</div></div><div class="hvs"><span>Nilai <b>${n}</b></span><span><b>${okc()}</b> dari ${ix.length} benar</span><span>${S.live?"Sedang mengerjakan":"⏱ "+used()}</span><span>${grade(n)}</span></div></div><div class="hg">`+
+ ix.map(i=>{const a=S.a[i]||{w:0},q=Q[i],v=!a.v?"Belum diisi":i===0?a.v.split("|").join(" · "):a.v+" "+q[2];
+  const ph=B[i]?`<img class="hth" src="${B[i].url}" alt="Foto Kartu #${pad(i)}">`:a.fn?`<p>📎 ${esc(a.fn)}</p>`:"";
+  return `<div class="hc ${a.ok?"ok":""}"><span class="tag m${q[1]}">${MIS[q[1]]}</span><h4>Kartu #${pad(i)} · ${q[0]}</h4><span class="hs ${a.ok?"ok":a.v?"no":"na"}">${a.ok?"✓ Cocok":a.v?"✗ Belum cocok":"… Belum diisi"}</span><p>Jawaban: <b>${esc(v)}</b></p><p>Kunci: <b>${esc(keyt(i))}</b> · Salah ${a.w||0} kali</p>${ph}</div>`}).join("")+`</div>`;
+}
+let HVN=0;
+async function showHasil(n){
+ const m=$("gprm");m.className="sync";m.textContent="Memuat hasil LKPD…";
+ try{const R=await loadRemote(n),sv={g,S,B};g=R.g;S=R.S;B=R.B;let h;try{h=hasilHtml()}finally{g=sv.g;S=sv.S;B=sv.B}
+  HVN=n;$("hvb").innerHTML=h;$("hv").hidden=false;$("hv").scrollTop=0;m.textContent=""}
+ catch(e){gerr(m,n,e)}
+}
+$("hvc").onclick=()=>{$("hv").hidden=true;try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}};
+$("hvr").onclick=()=>showHasil(HVN);
+$("hvp").onclick=()=>playRemote(HVN);
+$("hvf").onclick=()=>{try{$("hv").requestFullscreen()}catch(e){}};
+$("hvb").onclick=e=>{if(e.target.classList.contains("hth"))e.target.classList.toggle("zm")};
+function endView(){if(!VIEW)return;VIEW=false;clearInterval(T);$("pl").style.display="";if(SAVED){g=SAVED.g;S=SAVED.S;B=SAVED.B;SAVED=null}}
+try{if(window.parent&&window.parent!==window&&window.parent.PPGuru&&(window.parent.PPGuru.isTeacher&&window.parent.PPGuru.isTeacher()||window.parent.PPGuru.isGuru()))showGpr(true)}catch(e){}
+if(!ISG)showGpr(false);gprVis();
+
+</script><script>
+/* Tombol PDF: tautan unduh biasa gagal saat offline, jadi di dalam game dipakai pengunduh dan penampil milik game. */
+document.addEventListener("click",function(e){
+ const a=e.target.closest&&e.target.closest('a[href^="kartu-detektif-pythagoras.pdf"]');if(!a)return;
+ let P=null;try{P=window.parent!==window&&window.parent.PP&&window.parent.PP.pdfKartu}catch(x){}
+ if(P){e.preventDefault();a.hasAttribute("download")?P.unduh():P.lihat();return}
+ if(!a.hasAttribute("download"))return;
+ e.preventDefault();
+ fetch("kartu-detektif-pythagoras.pdf").then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([b],{type:"application/pdf"}));l.download="Kartu-Detektif-Pythagoras.pdf";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),8000)}).catch(()=>{location.href="kartu-detektif-pythagoras.pdf"});
+});
+</script>
+</body></html>

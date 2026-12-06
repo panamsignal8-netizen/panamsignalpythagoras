@@ -1,0 +1,210 @@
+/* ==========================================================================
+   MENU PRO — perbaikan tampilan Menu Utama & HUD (HP tegak, HP landscape, tablet)
+   Dimuat SESUDAH style.css. Tidak mengubah logika; hanya tampilan.
+   Masalah yang diperbaiki:
+   1. Kartu dipaksa muat 1 layar -> lingkaran ikon hanya ~15px (ikon tak terlihat).
+   2. Teks judul memakai font piksel kecil + bayangan tebal -> kabur.
+   3. Kartu "Progres petualangan" hanya setengah lebar & tombol terpotong.
+   4. HUD: jumlah bintang tertimpa tombol keluar, tombol suara menimpa HUD.
+   ========================================================================== */
+
+/* ---------- 1. Judul kartu: lebih tajam & mudah dibaca di semua layar ---------- */
+.menu-card b {
+  font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: .01em;
+  text-shadow: 0 1px 0 rgba(0,0,0,.55), 0 0 6px rgba(0,0,0,.28) !important;
+  -webkit-font-smoothing: antialiased;
+}
+.menu-card .mic { image-rendering: auto; }
+/* Kartu berwarna terang (kuning/oranye) memakai teks gelap: bayangan harus terang agar tidak kabur */
+.c9 b, .c11 b { text-shadow: 0 1px 0 rgba(255,255,255,.6) !important; }
+
+/* Tombol Keluar Game di splash: kontras jelas di atas latar apa pun */
+.sp-exit { background: rgba(58,36,24,.78) !important; color: #fff !important; border: 2px solid rgba(255,255,255,.4) !important; text-shadow: 0 1px 0 rgba(0,0,0,.5); }
+
+/* ---------- 2. HUD (bilah atas) ---------- */
+#hud > * { flex-shrink: 0; }
+#hud .hud-title { flex: 1 1 auto; flex-shrink: 1; min-width: 0; }
+.hud-stars { flex: none; gap: 4px; }
+.hud-stars b { min-width: 1.1em; text-align: left; font-size: .95rem; }
+.hud-exit {
+  background: linear-gradient(#ee6a5c, #c23b30) !important;
+  border: 3px solid var(--line, #3a2418) !important;
+  color: #fff !important; font-weight: 900; line-height: 1;
+  text-shadow: 0 1px 0 rgba(0,0,0,.45);
+}
+.hud-exit:hover { background: linear-gradient(#ff8174, #d6453a) !important; }
+
+/* ---------- 3. HP tegak (portrait) ---------- */
+@media (max-width: 599px) and (max-aspect-ratio: 1/1) {
+
+  /* HUD: sisakan ruang untuk tombol suara yang melayang di kanan atas */
+  #hud { gap: 4px !important; padding-left: 6px !important; padding-right: 58px !important; }
+  #hud .hud-btn { width: 34px; height: 34px; }
+  #hud .hud-clock, #hudClock { font-size: .86rem; padding: 2px 7px; }
+  #hud .hud-lv { min-width: 38px; font-size: .74rem; }
+  .hud-stars img { width: 20px; height: 20px; }
+
+  /* Layar menu boleh digulir, kartu tidak lagi dipaksa muat satu layar */
+  .wrap:has(> .hub) {
+    overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+    scrollbar-width: none;
+    padding-bottom: 14px;
+  }
+  .wrap:has(> .hub)::-webkit-scrollbar { display: none; }
+  .hub { flex: none !important; display: flex !important; flex-direction: column; gap: 10px !important; height: auto !important; }
+
+  /* Kartu progres: selebar layar, rapi */
+  .hub-side { display: flex !important; flex-direction: column !important; gap: 8px; }
+  .prog-card {
+    width: 100%; padding: 10px 12px !important; gap: 8px !important;
+    background: linear-gradient(#fff8e4, #f6e5b6) !important;
+    border: 3px solid var(--line, #3a2418) !important; border-radius: 18px !important;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,.7), 0 4px 0 var(--line, #3a2418);
+  }
+  .prog-card .pc-top { align-items: center; gap: 10px; }
+  .prog-card .pc-l b { display: block; font: 900 .98rem/1.2 'Nunito', system-ui, sans-serif; color: #4a2c12; margin: 0 0 4px; text-shadow: none; }
+  .prog-card .bar { height: 16px; margin-top: 0; border-radius: 99px; background: #fffdf3; border-width: 3px; }
+  .prog-card .bar > i { border-radius: 99px; background: repeating-linear-gradient(135deg, #4fc23f 0 9px, #6fd85f 9px 18px); min-width: 0; }
+  .prog-card .pill { font: 900 .8rem 'Nunito', system-ui, sans-serif; padding: 3px 11px; }
+  .prog-card .pc-btns { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  .prog-card .pc-btns .pc-main { grid-column: 1 / -1 !important; }
+  .prog-card .pc-btns .btn {
+    min-height: 44px; white-space: normal !important; padding: 6px 8px !important;
+    font: 900 .9rem/1.1 'Nunito', system-ui, sans-serif !important; letter-spacing: .01em;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+  }
+
+  /* Grid menu: 3 kolom, tinggi mengikuti isi */
+  .menu-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-rows: none !important; grid-auto-rows: auto !important;
+    gap: 10px !important; padding: 2px 2px 6px; max-width: none !important; align-content: start !important;
+  }
+  .menu-card {
+    display: flex !important; flex-direction: column !important; justify-content: flex-start !important; align-items: stretch !important;
+    aspect-ratio: 1 / 1.12; padding: 8px 0 0 !important; gap: 0 !important;
+    border-width: 3px !important; border-radius: 18px !important;
+  }
+  .menu-card::before { background: radial-gradient(circle at 50% 30%, rgba(255,255,255,.5), transparent 62%) !important; }
+  .mc-ic { flex: 1 1 auto !important; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .mc-plate {
+    width: 60% !important; max-width: none !important; height: auto !important; max-height: none !important;
+    aspect-ratio: 1 / 1; border-width: 3px !important;
+  }
+  .mc-plate .mic { width: 80% !important; height: 80% !important; }
+
+  /* Judul di pita gelap di dasar kartu (kontras tinggi di semua warna kartu) */
+  .menu-card b {
+    flex: none; min-height: 2.5em !important; margin: 0 !important; padding: 3px 4px 4px !important;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: clamp(.68rem, 3.3vw, .84rem) !important; line-height: 1.12 !important;
+    color: #fff !important;
+    background: linear-gradient(rgba(38,22,8,.62), rgba(38,22,8,.82));
+    border-top: 2px solid rgba(255,255,255,.22);
+    text-shadow: 0 1px 0 rgba(0,0,0,.7) !important;
+    overflow-wrap: anywhere; hyphens: auto;
+  }
+  .c9 b, .c11 b { color: #fff !important; }
+
+  /* Tombol baca-nyaring melayang: perkecil agar tidak menutup kartu */
+  #a11yRead { transform: scale(.78); transform-origin: left bottom; opacity: .92; }
+}
+
+/* HP kecil banget (<= 340px): font sedikit lebih kecil */
+@media (max-width: 340px) and (max-aspect-ratio: 1/1) {
+  .menu-card b { font-size: .64rem !important; }
+}
+
+/* ---------- 3b. HP landscape: kartu horizontal (ikon kiri, judul kanan), 4 baris tetap muat ---------- */
+@media (max-height: 499px) and (min-aspect-ratio: 1/1) {
+  .menu-card {
+    flex-direction: row !important; align-items: center !important; justify-content: flex-start !important;
+    padding: 4px 6px 4px 7px !important; gap: 6px !important;
+  }
+  .mc-ic { flex: none !important; width: auto !important; height: 76% !important; }
+  .mc-plate { height: 100% !important; width: auto !important; max-width: none !important; max-height: none !important; aspect-ratio: 1 / 1; }
+  .mc-plate .mic { width: 82% !important; height: 82% !important; }
+  .menu-card b {
+    flex: 1 1 0; min-width: 0; min-height: 0 !important; justify-content: flex-start !important; text-align: left !important;
+    font-size: clamp(.58rem, 3vh, .72rem) !important; line-height: 1.1 !important; padding: 0 !important; letter-spacing: 0 !important;
+    overflow-wrap: break-word; word-break: normal; hyphens: none;
+  }
+  #hud { padding-right: 62px; }
+}
+
+
+/* ==========================================================================
+   SPLASH (layar awal) — HP tegak
+   Masalah: isi lebih tinggi dari layar (logo terpotong di atas, tombol Keluar
+   tertimpa), tombol Simpan keluar dari kotak, teks sambutan menimpa tombol,
+   dua watermark bertumpuk, 5 tombol kecil tersusun 2+2+1.
+   ========================================================================== */
+@media (max-width: 599px) and (max-aspect-ratio: 1/1) {
+  .splash { justify-content: flex-start; padding-bottom: 6px; }
+  .sp-main { width: 100%; gap: 8px !important; padding: 10px 12px 0 !important; }
+
+  /* Logo: dibatasi tinggi layar supaya semua isi muat */
+  .logo-img { width: min(86vw, 330px, 30vh * 1.677) !important; }
+
+  .sp-sub {
+    font: 800 .8rem/1.2 'Nunito', system-ui, sans-serif !important; letter-spacing: .02em;
+    text-shadow: 0 2px 0 rgba(58,36,24,.85), 0 0 8px rgba(0,0,0,.45) !important; padding: 0 6px;
+  }
+  .sp-room-box { display: block !important; }        /* kode ruang wajib tetap terlihat, juga di HP pendek */
+  .sp-sub { display: block !important; }
+  .speech { display: none !important; }              /* gelembung bicara menumpuk; maskot burung hantu tetap */
+  .sp-owl { top: 2% !important; width: 40px !important; animation-name: flyby-top !important; z-index: 3; }
+  @keyframes flyby-top { from { left: 3%; top: 1.5%; } to { left: 84%; top: 4%; } }
+
+  /* Kotak kode ruang: ringkas, Simpan tidak keluar kotak */
+  .sp-room-box { max-width: min(340px, 92vw) !important; padding: 7px 10px 8px !important; border-radius: 14px; }
+  .sp-room-label { font: 900 .76rem 'Nunito', system-ui, sans-serif !important; margin-bottom: 4px !important; }
+  .sp-room-row { gap: 6px; }
+  .sp-room-input { min-width: 0; width: 100%; height: 38px !important; font-size: .95rem !important; letter-spacing: .06em !important; }
+  .sp-room-input::placeholder { font-size: .72rem; letter-spacing: 0; text-transform: none; font-weight: 700; }
+  #spRoomSave { flex: none; min-height: 38px; padding: 0 12px !important; font: 900 .82rem 'Nunito', system-ui, sans-serif !important; white-space: nowrap; }
+  .sp-room-hint { font-size: .66rem !important; line-height: 1.25; margin-top: 4px !important; }
+
+  /* Tombol utama + 5 tombol kecil dalam satu baris */
+  .sp-btns { width: 100%; gap: 8px !important; margin-top: 2px !important; }
+  .sp-btns .btn.xl { width: min(92vw, 340px); min-height: 54px; font: 900 1.12rem 'Nunito', system-ui, sans-serif !important; letter-spacing: .03em; }
+  .sp-mini { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 6px !important; width: min(94vw, 350px) !important; }
+  .sp-mini .btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 60px !important; padding: 4px 2px !important; text-align: center;
+    font: 900 .62rem/1.1 'Nunito', system-ui, sans-serif !important; letter-spacing: 0; white-space: normal;
+    overflow-wrap: normal; word-break: normal;
+  }
+  .sp-mini .btn .bi { width: 26px !important; height: 26px !important; }
+  .sp-exit { background: rgba(58,36,24,.78) !important; color: #fff !important; border: 2px solid rgba(255,255,255,.4) !important; text-shadow: 0 1px 0 rgba(0,0,0,.5); margin-top: 2px !important; padding: 5px 16px !important; font: 800 .78rem 'Nunito', system-ui, sans-serif !important; min-height: 32px; }
+
+  /* Sambutan: masuk alur layout (tidak menimpa tombol), satu baris */
+  .sp-hello {
+    position: relative !important; left: auto !important; right: auto !important; bottom: auto !important;
+    margin: 6px 0 14px !important; padding: 0 8px !important; font-size: .7rem !important;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  .sp-watermark { display: none; }                   /* sudah ada watermark #wm di kiri bawah */
+
+  /* Hint musik & tombol baca-nyaring: pindah dari area logo/tombol */
+  #audioHint {
+    top: auto !important; bottom: 54px !important; right: auto !important; left: 50% !important;
+    transform: translateX(-50%); max-width: 88vw; width: max-content; text-align: center; font-size: .78rem !important; padding: 5px 12px !important;
+  }
+  body[data-screen=splash] #a11yRead { left: auto !important; right: 8px; bottom: 10px !important; transform: scale(.8); transform-origin: right bottom; }
+}
+
+@media (max-width: 599px) and (max-aspect-ratio: 1/1) and (max-height: 620px) {
+  .logo-img { width: min(78vw, 300px, 22vh * 1.677) !important; }
+  .sp-main { gap: 5px !important; padding-top: 6px !important; }
+  .sp-room-hint { display: none; }
+  .sp-sub { font-size: .72rem !important; }
+}
+
+/* ---------- 4. Hormati "kurangi gerak" ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .menu-card, .menu-card .mic, .mc-plate::after { animation: none !important; }
+}
