@@ -29,6 +29,10 @@
     return PPAbsen.KELAS.indexOf(k) >= 0 ? k : '';
   };
   const setK = k => { try { localStorage.setItem(LSK, k); } catch (e) { } };
+  /* PENTING: elemen #app dipakai ulang oleh semua layar. Pendengar event yang dipasang di sana
+     harus dilepas saat layar ditutup, kalau tidak, klik di layar ini ikut memicu kode layar lain. */
+  const listen = (bag, el, type, fn) => { el.addEventListener(type, fn); bag.push(() => el.removeEventListener(type, fn)); };
+  const unlisten = bag => { while (bag.length) { try { bag.pop()(); } catch (e) { } } };
   const setTitle = t => { const h = document.getElementById('hudTitle'); if (h) h.textContent = t; };
 
   /* ---------- model data ---------- */
@@ -119,7 +123,7 @@
      GURU: pengatur Station Rotation
      ===================================================== */
   PP.screens.rotasi = function () {
-    let k = pickKelas(), d = null, names = [], tab = 'kel', tmr = 0, tk = 0, unG = null, root = null, fail = false;
+    let k = pickKelas(), d = null, names = [], tab = 'kel', tmr = 0, tk = 0, unG = null, root = null, fail = false; const bag = [];
     const $ = s => root && root.querySelector(s);
     const saveSoon = () => { clearTimeout(tmr); tmr = setTimeout(async () => { const ok = await C().put('rotasi/' + k, d); const s = $('#rtSv'); if (s) s.textContent = ok ? 'Tersimpan ✓' : 'Belum tersimpan, coba lagi'; }, 500); };
     const unassigned = () => names.filter(n => !d.g.some(g => g.m.some(m => sameN(m, n))));
@@ -192,16 +196,18 @@
     };
     return {
       html: '<div class="wrap narrowish"><div class="panel fill pad ab scrollbox" id="rtHub"></div></div>',
-      unmount() { clearInterval(tk); clearTimeout(tmr); unG && unG(); },
+      unmount() { clearInterval(tk); clearTimeout(tmr); unG && unG(); unlisten(bag); root = null; },
       mount(r) {
         root = r; setTitle('Station Rotation');
         try { unG = PPGuru.onChange(() => { if (!d) load(); else draw(); }); } catch (e) { }
-        r.addEventListener('click', e => {
+        listen(bag, r, 'click', e => {
           const b = e.target.closest('[data-tab],[data-mv],[data-un],[data-rt]'); if (!b) return;
           if (b.dataset.tab) { tab = b.dataset.tab; draw(); return; }
+          if (!d && (b.dataset.mv || b.dataset.un)) return;
           if (b.dataset.mv) { const [gi, i] = b.dataset.mv.split('|').map(Number), nm = d.g[gi].m.splice(i, 1)[0]; d.g[(gi + 1) % d.g.length].m.push(nm); saveSoon(); draw(); return; }
           if (b.dataset.un) { const nm = unassigned()[+b.dataset.un]; if (nm && d.g.length) { d.g[0].m.push(nm); saveSoon(); draw(); } else PP.ui.toast('Bagi kelompok dulu.'); return; }
           const a = b.dataset.rt;
+          if (!d && a !== 'login' && a !== 'reload') return;
           if (a === 'login') needGuru(draw);
           else if (a === 'reload') load();
           else if (a === 'auto') { if (!names.length) return PP.ui.toast('Daftar siswa kosong.'); auto($('#rtGn').value); }
@@ -210,13 +216,13 @@
           else if (a === 'copy') { const t = tplText(); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => PP.ui.toast('Teks disalin.'), () => PP.ui.modal('<h3>Salin teks</h3><textarea class="csvbox" readonly rows="10">' + esc(t) + '</textarea><div class="row end"><button class="btn" data-close>Tutup</button></div>')); }
           else if (a === 'doc') { const h = '<html><head><meta charset="utf-8"></head><body><div style="white-space:pre-wrap;font-family:Arial;font-size:11pt">' + esc(tplText()) + '</div></body></html>'; const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob(['\ufeff' + h], { type: 'application/msword' })); l.download = 'rencana_station_rotation_' + k + '.doc'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 3000); }
         });
-        r.addEventListener('change', e => {
+        listen(bag, r, 'change', e => {
           const t = e.target;
           if (t.id === 'rtK') { k = t.value; if (k) setK(k); load(); }
           else if (t.id === 'rtSc') { const n = +t.value; while (d.st.length < n) { const i = d.st.length; d.st.push({ i: 'ABCDE'[i], n: 'Stasiun ' + 'ABCDE'[i], j: 'o', t: '', r: '' }); } d.st.length = n; saveSoon(); draw(); }
           else if (t.id === 'rtDur') { d.dur = Math.max(5, Math.min(60, +t.value || 15)); t.value = d.dur; saveSoon(); }
         });
-        r.addEventListener('input', e => {
+        listen(bag, r, 'input', e => {
           const t = e.target;
           if (t.dataset.f) { const p = t.dataset.f.split('|'); if (p[0] === 'st') d.st[+p[1]][p[2]] = t.value; else d[p[0]] = t.value; saveSoon(); if (tab === 'tpl') { const o = $('#rtOut'); if (o) o.textContent = tplText(); } }
           else if (t.dataset.sk) {
@@ -234,7 +240,7 @@
      LAYAR KELAS (IFP): hitung mundur + tabel kelompok ke stasiun
      ===================================================== */
   PP.screens['rotasi-layar'] = function () {
-    let k = pickKelas(), d = null, stop = null, iv = 0, last = -2, root = null;
+    let k = pickKelas(), d = null, stop = null, iv = 0, last = -2, root = null; const bag = [];
     const $ = s => root && root.querySelector(s);
     const flash = txt => { const f = document.createElement('div'); f.className = 'rt-fl'; f.textContent = txt; f.onclick = () => f.remove(); document.body.appendChild(f); setTimeout(() => f.remove(), 7000); };
     const ctl = () => isGuru() ? `<button class="btn green sm" data-rt="start">▶ Mulai</button><button class="btn sm" data-rt="pause">⏸ Jeda</button><button class="btn blue sm" data-rt="next">⏭ Berikutnya</button><button class="btn sm" data-rt="reset">↺ Ulang</button><button class="btn gold sm" data-rt="full">⛶ Layar penuh</button>` : '';
@@ -244,28 +250,29 @@
         return `<div class="rt-card"><b style="font-size:1.2rem">${esc(gr.n)}</b><div class="rt-stn"><span class="rt-ic">${IKON[s.j]}</span><b>Stasiun ${esc(s.i)}: ${esc(s.n)}</b></div><div class="small">${esc(gr.m.slice(0, 8).join(', '))}${gr.m.length > 8 ? '…' : ''}</div>${nx && x.started && !x.done ? `<div class="small" style="margin-top:6px"><b>Berikutnya:</b> Stasiun ${esc(nx.i)} ${esc(nx.n)}</div>` : ''}</div>`; }).join('');
     };
     const tick = () => {
-      if (!d) return; const x = state(d);
-      $('#rtT').textContent = fmt(x.left);
-      $('#rtSub').textContent = !x.started ? 'Menunggu guru menekan Mulai' : x.done ? 'Selesai. Terima kasih!' : (d.run.on ? '' : 'Dijeda · ') + 'Rotasi ' + (x.rd + 1) + ' dari ' + x.S;
-      $('#rtBar').style.width = (x.started ? Math.min(100, x.e / (x.S * durMs(d)) * 100) : 0) + '%';
+      if (!d || !root) return; const x = state(d);
+      const tT = $('#rtT'), tS = $('#rtSub'), tB = $('#rtBar'); if (!tT || !tS || !tB) return;
+      tT.textContent = fmt(x.left);
+      tS.textContent = !x.started ? 'Menunggu guru menekan Mulai' : x.done ? 'Selesai. Terima kasih!' : (d.run.on ? '' : 'Dijeda · ') + 'Rotasi ' + (x.rd + 1) + ' dari ' + x.S;
+      tB.style.width = (x.started ? Math.min(100, x.e / (x.S * durMs(d)) * 100) : 0) + '%';
       const key = x.started ? (x.done ? 'done' : x.rd) : -1;
       if (key !== last) { if (last !== -2 && x.started) { beep(3); flash(x.done ? 'SELESAI!' : 'PINDAH STASIUN!'); } last = key; grid(); }
     };
     const watch = () => { stop && stop(); stop = null; if (!k) return; stop = C().watch('rotasi/' + k, v => { d = norm(v); cache[k] = d; const t = $('#rtLk'); if (t) t.textContent = kLabel(k); if (!d.g.length) { const g = $('#rtGrid'); if (g) g.innerHTML = '<p class="err">Guru belum membagi kelompok.</p>'; } else { last = last === -2 ? -2 : last; grid(); } tick(); }, 2000); };
     return {
       html: '<div class="wrap wide"><div class="panel fill pad rt rt-big scrollbox" id="rtL"></div></div>',
-      unmount() { stop && stop(); clearInterval(iv); },
+      unmount() { stop && stop(); clearInterval(iv); unlisten(bag); root = null; },
       mount(r) {
         root = r; setTitle('Layar Station Rotation');
         const sel = isGuru() ? `<select class="rt-in" id="rtK" style="width:auto"><option value="">— kelas —</option>${PPAbsen.KELAS.map(c => `<option value="${c}" ${c === k ? 'selected' : ''}>${esc(kLabel(c))}</option>`).join('')}</select>` : '';
         $('#rtL').innerHTML = `<div class="rt-row" style="justify-content:space-between"><div><h2 class="h-title" style="margin:0">Station Rotation</h2><p class="small" style="margin:0" id="rtLk">${esc(kLabel(k))}</p></div><div class="rt-row">${sel}${ctl()}<button class="btn sm" data-go="${isGuru() ? 'rotasi' : 'menu'}">Kembali</button></div></div>
           <div class="rt-time" id="rtT">00:00</div><div class="rt-sub" id="rtSub">Memuat…</div><div class="bar"><i id="rtBar"></i></div><div class="rt-grid" id="rtGrid"></div>`;
-        r.addEventListener('click', e => {
+        listen(bag, r, 'click', e => {
           const b = e.target.closest('[data-rt]'); if (!b || !d) return; const a = b.dataset.rt;
           if (a === 'full') { try { (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); } catch (x) { } return; }
           if (act[a]) needGuru(() => { beep(1); act[a](d); pushRun(k, d); tick(); });
         });
-        r.addEventListener('change', e => { if (e.target.id === 'rtK') { k = e.target.value; if (k) setK(k); d = null; last = -2; watch(); } });
+        listen(bag, r, 'change', e => { if (e.target.id === 'rtK') { k = e.target.value; if (k) setK(k); d = null; last = -2; watch(); } });
         watch(); iv = setInterval(tick, 500);
       }
     };
@@ -275,7 +282,7 @@
      SISWA: Stasiun Saya
      ===================================================== */
   PP.screens.stasiun = function () {
-    let k = pickKelas(), d = null, stop = null, iv = 0, sig = '', root = null, lastRd = -2;
+    let k = pickKelas(), d = null, stop = null, iv = 0, sig = '', root = null, lastRd = -2; const bag = [];
     const $ = s => root && root.querySelector(s);
     const nm = () => String(PP.nm ? PP.nm() : '').trim();
     const draw = () => {
@@ -301,11 +308,11 @@
     const watch = () => { stop && stop(); stop = null; if (!k) { draw(); return; } stop = C().watch('rotasi/' + k, v => { d = v ? norm(v) : null; if (d) cache[k] = d; else { sig = ''; draw(); } tick(); }, 2500); };
     return {
       html: '<div class="wrap narrow"><div class="panel fill pad rt scrollbox" id="stBox"></div></div>',
-      unmount() { stop && stop(); clearInterval(iv); },
+      unmount() { stop && stop(); clearInterval(iv); unlisten(bag); root = null; },
       mount(r) {
         root = r; setTitle('Stasiun Saya');
         if (isGuru()) { r.querySelector('#stBox').innerHTML = '<h2 class="h-title">Stasiun Saya</h2><p class="small">Halaman ini untuk siswa. Guru mengatur dan memantau rotasi lewat Station Rotation.</p><div class="row"><button class="btn green" data-go="rotasi">Buka Station Rotation</button><button class="btn gold" data-go="rotasi-layar">Layar kelas</button></div>'; return; }
-        r.addEventListener('change', e => { if (e.target.id === 'stK' && e.target.value) { k = e.target.value; setK(k); watch(); } });
+        listen(bag, r, 'change', e => { if (e.target.id === 'stK' && e.target.value) { k = e.target.value; setK(k); watch(); } });
         draw(); watch(); iv = setInterval(tick, 500);
       }
     };
