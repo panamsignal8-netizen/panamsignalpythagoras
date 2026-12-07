@@ -6,7 +6,6 @@
   'use strict';
   PP.screens = PP.screens || {};
   const PDF = 'kartu-detektif-pythagoras.pdf';   // file ada di folder utama repo (sebelumnya salah mengarah ke media/ sehingga 404)
-  const PROYEK = ['lkpd'];   // nama asli layar LKPD Proyek (kartu menu + TITLES di app.js)
 
 
   /* ---------- PDF Kartu Detektif: unduh yang tahan banting + penampil di dalam game ----------
@@ -123,7 +122,6 @@
   }
 
   const hub = function () {
-    const proyek = PROYEK.find(k => PP.screens[k]);
     const adaLama = !!PP.screens.presentasi_kelas;
     return {
       title: 'Presentasi Kelas',
@@ -134,7 +132,6 @@
           <div class="ph-grid">
             ${adaLama ? ubin('presentasi_kelas', '🖼️', 'Presentasi Kelas', 'Tambah foto, video, atau slide, lalu tayangkan bersama di kelas.', 'linear-gradient(135deg,#c98b4d,#8f5a28)', '', 0) : ''}
             ${ubin('lkpd_detektif', '🔍', 'LKPD Detektif', 'Kerja kelompok dengan kartu fisik, nilai langsung, dan presentasi otomatis.', 'linear-gradient(135deg,#9b6be0,#6d3fc0)', 'BARU', 1)}
-            ${proyek ? ubin(proyek, '📁', 'LKPD Proyek', 'Lembar kerja proyek kelompok: tes diagnostik, naskah, dan presentasi.', 'linear-gradient(135deg,#43b040,#1fa588)', '', 2) : ''}
           </div>
           <div class="ph-dl ph-dlbox" role="group" aria-label="Media Kartu Detektif (PDF)">
             <span class="ph-dic" aria-hidden="true">📥</span>
