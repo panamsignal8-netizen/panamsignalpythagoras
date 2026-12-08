@@ -190,14 +190,14 @@ const Q=[
 ["Diagonal Lantai",3,"meter",25,["Diketahui: lantai 15 m × 20 m. Garis diagonal adalah sisi miring.","d² = 15² + 20² = 225 + 400 = 625","d = √625 = 25 meter"]],
 ["Bangun Gabungan",4,"cm",40,["Sisi miring segitiga: c² = 8² + 6² = 64 + 36 = 100, jadi c = 10 cm.","Sisi sambungan 6 cm ada di dalam bangun, tidak dihitung.","Keliling luar = 6 + 8 + 10 + (8 + 8) = 40 cm"]],
 ["Menentukan Tinggi",4,"cm",16,["Gunakan segitiga ABD siku-siku di D: AB = 20 cm adalah sisi miring dan AD = 12 cm.","BD² = 20² − 12² = 400 − 144 = 256","BD = √256 = 16 cm"]]];
-const GR=[[0,4],[5,9],[10,13]],DUR=15*60*1000,DURP=15*60*1000,TEACHER="GURU2026";
+let GR=[[0,4],[5,9],[10,13]],GN=3,SMAP={},CTX=null;const PGS=[[1,2],[2,3],[3,4]],PD=()=>{try{return(window.parent&&window.parent.PPDet)||window.PPDet||null}catch(e){return null}},DUR=15*60*1000,DURP=15*60*1000,TEACHER="GURU2026";
 const MIS=["","Misi 1 · Mengenal segitiga","Misi 2 · Menemukan sisi","Misi 3 · Bangun datar","Misi 4 · Tantangan nyata"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n+1).padStart(2,"0");
 let VIEW=false,SAVED=null;
 let g=1,S=null,cur=0,B={},T=null,CT=null,PT=null,ps=0,NS=1,D=8000,paused=false,tick=0,mem={},R=[];
-const rg=()=>GR[g-1],idx=()=>{const r=rg(),o=[];for(let i=r[0];i<=r[1];i++)o.push(i);return o};
+const setIdx=n=>{const v=SMAP[n];return(v>=0&&v<GR.length)?v:(n-1)%GR.length},rgOf=n=>GR[setIdx(n)],rg=()=>rgOf(g),idx=()=>{const r=rg(),o=[];for(let i=r[0];i<=r[1];i++)o.push(i);return o};
 const rd=n=>{try{return JSON.parse(localStorage.getItem("detektif2-k"+n))}catch(e){return null}};
 const wr=()=>{try{localStorage.setItem("detektif2-k"+g,JSON.stringify(S))}catch(e){}};
 /* penyimpanan file (IndexedDB, semua format) */
@@ -208,11 +208,14 @@ async function fdel(k){delete mem[k];try{const d=await idb();await new Promise(r
 const fk=i=>"g"+g+"-"+i;
 async function loadB(){B={};for(const i of idx()){const a=S.a[i];if(a&&a.fn){const b=await fget(fk(i));if(b)B[i]={url:URL.createObjectURL(b),name:a.fn,type:a.ft||""}}}}
 
-[1,2,3].forEach(n=>$("grp").add(new Option("Kelompok "+n+" · Kartu #"+pad(GR[n-1][0])+" sampai #"+pad(GR[n-1][1]),n)));
+const buildGrp=()=>{const s=$("grp"),keep=s.value;s.innerHTML="";for(let n=1;n<=GN;n++){const r=rgOf(n),G=CTX&&CTX.groups.find(x=>x.n===n);s.add(new Option("Kelompok "+n+(G&&G.name&&G.name!=="Kelompok "+n?" ("+G.name+")":"")+" · Kartu #"+pad(r[0])+" sampai #"+pad(r[1]),n))}if(keep&&+keep<=GN)s.value=keep};buildGrp();
 for(let i=0;i<5;i++)$("mem").insertAdjacentHTML("beforeend",`<input type="text" aria-label="Anggota ${i+1}" placeholder="Anggota ${i+1}${i<2?" (wajib)":""}" maxlength="40" autocomplete="off">`);
 const mi=()=>[...$("mem").children];
-function fill(){const n=$("grp").value,d=rd(n),lock=!!(d&&d.t0);$("tn").value=d?d.team:"";$("tn").disabled=lock;mi().forEach((x,i)=>{x.value=d&&d.members[i]||"";x.disabled=lock});$("start").textContent=lock?"Lanjutkan misi":"Mulai misi";$("rb").hidden=!lock;$("rr").hidden=true;$("e1").textContent=""}
+const ensureMem=c=>{while($("mem").children.length<Math.min(c,12)){const i=$("mem").children.length;$("mem").insertAdjacentHTML("beforeend",`<input type="text" aria-label="Anggota ${i+1}" placeholder="Anggota ${i+1}" maxlength="40" autocomplete="off">`)}};
+function fill(){const n=$("grp").value,d=rd(n),lock=!!(d&&d.t0),G=CTX&&CTX.groups.find(x=>x.n==n);if(G&&!d)ensureMem(G.members.length);$("tn").value=d?d.team:(G?G.name:"");$("tn").disabled=lock;mi().forEach((x,i)=>{x.value=d&&d.members[i]||(!d&&G&&G.members[i])||"";x.disabled=lock});$("start").textContent=lock?"Lanjutkan misi":"Mulai misi";$("rb").hidden=!lock;$("rr").hidden=true;$("e1").textContent=""}
 $("grp").onchange=fill;fill();try{const nm=window.parent.PPStore.data.name;if(nm&&!mi()[0].value)mi()[0].value=nm}catch(e){}
+/* kelompok dan set kartu mengikuti Station Rotation (kalau halaman ini dibuka dari aplikasi) */
+(async()=>{try{const P=PD();if(!P||!P.load)return;const c=await P.load();if(!c||!c.groups||!c.groups.length)return;CTX=c;GR=c.sets.map(s=>[s[0]-1,s[1]-1]);GN=c.groups.length;SMAP={};c.groups.forEach(x=>{SMAP[x.n]=x.set});buildGrp();if(c.mine)$("grp").value=c.mine;fill()}catch(e){}})();
 $("rb").onclick=()=>{$("rr").hidden=false;$("rc").focus()};
 $("rd").onclick=async()=>{if(!await okGuru($("rc").value))return $("e1").textContent="Kode guru salah.";const n=$("grp").value;try{localStorage.removeItem("detektif2-k"+n)}catch(e){}$("rc").value="";fill();$("e1").textContent="Data kelompok "+n+" dihapus."};
 $("start").onclick=async()=>{
@@ -233,7 +236,7 @@ const nilai=()=>Math.round(okc()*100/idx().length);
 function clock(){if(S.fin){$("tm").textContent="Selesai";$("tm").className="";return}const l=left(),m=String(Math.floor(l/60000)).padStart(2,"0"),s=String(Math.floor(l%60000/1000)).padStart(2,"0");$("tm").textContent=m+":"+s;$("tm").className=l<120000?"low":"";if(l<=0)finish()}
 function draw(){
  const ix=idx(),n=ix.length;
- $("hd").textContent="Kelompok "+g+" · "+S.team;{const pg=[[1,2],[2,3],[3,4]][g-1];$("kt").innerHTML="📥 <a href=\"kartu-detektif-pythagoras.pdf#page="+pg[0]+"\" target=\"_blank\" rel=\"noopener\">Buka kartu kelompokmu (halaman "+pg[0]+" dan "+pg[1]+")</a>"}$("hm").textContent="Anggota: "+S.members.join(", ");
+ $("hd").textContent="Kelompok "+g+" · "+S.team;{const r0=rg(),di=[[0,4],[5,9],[10,13]].findIndex(x=>x[0]===r0[0]&&x[1]===r0[1]),pg=PGS[di];$("kt").innerHTML=pg?"📥 <a href=\"kartu-detektif-pythagoras.pdf#page="+pg[0]+"\" target=\"_blank\" rel=\"noopener\">Buka kartu kelompokmu (halaman "+pg[0]+" dan "+pg[1]+")</a>":"📥 <a href=\"kartu-detektif-pythagoras.pdf\" target=\"_blank\" rel=\"noopener\">Buka PDF kartu, cari kartu #"+pad(r0[0])+" sampai #"+pad(r0[1])+"</a>"}$("hm").textContent="Anggota: "+S.members.join(", ");
  $("nl").textContent=nilai();$("nlt").textContent=done()?"Nilai akhir":"Nilai sementara";$("nc").textContent=okc()+" benar dari "+n+" soal";
  $("chips").innerHTML=ix.map(i=>{const a=S.a[i];return `<button class="chip ${a&&a.ok?"ok":a&&a.w?"bad":"alt"} ${i===cur?"on":""}" data-i="${i}" aria-label="Kasus ${pad(i)}">${pad(i)}${B[i]?" 📎":""}</button>`}).join("");
  [...$("chips").children].forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw()});
@@ -321,8 +324,9 @@ $("fb").onclick=()=>{const un=idx().filter(i=>!res(i)).length;$("fc").hidden=fal
 async function sync(){
  const el=$("sy"),r=rg();
  const rec={kelompok:g,team:S.team,anggota:S.members.join(", "),kartu:"#"+pad(r[0])+"-#"+pad(r[1]),benar:okc(),total:idx().length,nilai:nilai(),waktu:S.fin?fmt(S.fin-S.t0):"",status:S.pend?"Presentasi selesai":S.fin?"Pengerjaan selesai":"Mengerjakan",diperbarui:new Date().toISOString(),riwayat:S.h||[],detail:idx().map(i=>({kartu:pad(i),jawaban:(S.a[i]&&S.a[i].v)||"",benar:!!(S.a[i]&&S.a[i].ok),salah:(S.a[i]&&S.a[i].w)||0}))};
- try{const db=window.claude&&await window.claude.use("db");if(!db)throw 0;await db.doc("rekap/k"+g).set(rec);el.textContent="✓ Nilai tersinkron ke rekap guru";el.className="sync ok"}
- catch(e){el.textContent="Sinkron online tidak aktif di tampilan ini. Nilai tersimpan di perangkat dan bisa diunduh sebagai file.";el.className="sync no"}
+ let ro=false;try{const P=PD();if(P&&P.save)ro=!!(await P.save(g,rec))}catch(e){}
+ try{const db=window.claude&&await window.claude.use("db");if(!db)throw 0;await db.doc("rekap/k"+g).set(rec);el.textContent="✓ Nilai tersinkron ke rekap guru"+(ro?" dan Station Rotation":"");el.className="sync ok"}
+ catch(e){if(ro){el.textContent="✓ Nilai tersinkron ke Station Rotation dan Rekap Nilai kelas.";el.className="sync ok"}else{el.textContent="Sinkron online tidak aktif di tampilan ini. Nilai tersimpan di perangkat dan bisa diunduh sebagai file.";el.className="sync no"}}
 }
 async function save(name,data,mid){const m=$(mid||"dm");try{const D=window.claude&&await window.claude.use("downloads");if(!D)throw {code:"tidak tersedia"};await D.save({filename:name,data});m.textContent="✓ "+name+" dikirim ke unduhan.";m.className="sync ok"}catch(e){m.textContent="Unduhan gagal atau dibatalkan"+(e&&e.code?" ("+e.code+")":"")+". Coba lagi.";m.className="sync no"}}
 const xe=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
@@ -384,7 +388,7 @@ function charts(L){
 let back="s1";
 async function papan(from){
  back=from;$(from).hidden=true;$("s3").hidden=false;let L=[],on=true;const db=await dbx();
- try{if(!db)throw 0;L=(await db.collection("rekap").get()).docs.map(d=>d.data())}catch(e){on=false;L=[1,2,3].map(n=>{const d=rd(n);if(!d)return null;const r=GR[n-1],t=r[1]-r[0]+1;let b=0;for(let i=r[0];i<=r[1];i++)if(d.a[i]&&d.a[i].ok)b++;return{kelompok:n,team:d.team,anggota:d.members.join(", "),nilai:Math.round(b*100/t),riwayat:d.h||[],status:d.pend?"Presentasi selesai":d.fin?"Pengerjaan selesai":"Mengerjakan"}}).filter(Boolean)}
+ try{if(!db)throw 0;L=(await db.collection("rekap").get()).docs.map(d=>d.data())}catch(e){on=false;L=Array.from({length:GN},(_,i)=>i+1).map(n=>{const d=rd(n);if(!d)return null;const r=rgOf(n),t=r[1]-r[0]+1;let b=0;for(let i=r[0];i<=r[1];i++)if(d.a[i]&&d.a[i].ok)b++;return{kelompok:n,team:d.team,anggota:d.members.join(", "),nilai:Math.round(b*100/t),riwayat:d.h||[],status:d.pend?"Presentasi selesai":d.fin?"Pengerjaan selesai":"Mengerjakan"}}).filter(Boolean)}
  L.sort((a,b)=>a.kelompok-b.kelompok);
  $("bm").textContent=on?"Hanya untuk dilihat. Nilai hanya bisa diubah oleh guru.":"Penyimpanan online tidak aktif, jadi yang tampil hanya kelompok yang mengerjakan di perangkat ini.";
  const c=charts(L);$("bc1").innerHTML=L.length?c[0]:"Belum ada data.";$("bc2").innerHTML=L.length?c[1]:"";
