@@ -11,7 +11,7 @@
    - Pesan {type:'CACHE_ALL', urls:[...]} dari halaman = unduh semua aset untuk offline.
    Naikkan VERSION setiap kali kode/aset berubah agar cache lama diganti.
    ========================================================= */
-const VERSION = 'pp-v82';
+const VERSION = 'pp-v83';
 /* Gudang unduhan offline (gambar, suara, video, PDF, pustaka, huruf). TIDAK dihapus saat VERSION naik,
    jadi siswa tidak perlu mengunduh ulang setiap kali aplikasi diperbarui. */
 const MEDIA = 'pp-media';
