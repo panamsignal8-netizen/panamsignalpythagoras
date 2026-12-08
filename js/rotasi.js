@@ -671,6 +671,24 @@
   };
 
   /* =====================================================
+     LAYAR PILIHAN STASIUN: satu kartu di menu utama, tiga stasiun di dalamnya
+     ===================================================== */
+  PP.screens.stasiun_hub = function () {
+    const card = (go, i, ic, t) => '<button class="menu-card c8" data-go="' + go + '" style="--i:' + i + '"><span class="mc-ic"><span class="mc-plate" style="font-size:2.2rem">' + ic + '</span></span><b>' + t + '</b></button>';
+    const info = (ic, t, d) => '<p style="margin:6px 0"><b>' + ic + ' ' + t + '</b><br><span class="small">' + d + '</span></p>';
+    return {
+      html: '<div class="wrap narrow"><div class="panel fill pad rt scrollbox"><div class="ab-head"><div><h2 class="h-title" style="margin:0">Stasiun Pembelajaran</h2><p class="small" style="margin:0">Pilih stasiun yang sedang kamu kerjakan.</p></div></div>' +
+        '<div class="menu-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0">' + card('misi_mandiri', 1, '📖', 'Stasiun 1 · Misi') + card('puzzle_stasiun', 2, '🧩', 'Stasiun 2 · Puzzle') + card('lkpd_detektif', 3, '🕵️', 'Stasiun 3 · LKPD') + '</div>' +
+        info('📖', 'Stasiun 1 · Misi belajar mandiri', 'Baca materi, isi tabel eksplorasi, lalu kuis. Nilai otomatis.') +
+        info('🧩', 'Stasiun 2 · Puzzle fisik', 'Unduh PDF puzzle, petunjuk menyusun, ceklis, dan nama kelompok.') +
+        info('🕵️', 'Stasiun 3 · LKPD Detektif', 'Isi kartu detektif bersama kelompok. Nilai dihitung otomatis.') +
+        '<div class="row" style="margin-top:10px"><button class="btn green" data-go="' + (isGuru() ? 'rotasi' : 'stasiun') + '">' + (isGuru() ? 'Buka Station Rotation' : 'Stasiun Saya') + '</button></div></div></div>',
+      mount() { setTitle('Stasiun 1, 2, 3'); },
+      unmount() { }
+    };
+  };
+
+  /* =====================================================
      Menu utama: kartu Station Rotation (guru) / Stasiun Saya (siswa)
      ===================================================== */
   const baseMenu = PP.screens.menu;
@@ -684,9 +702,7 @@
           const go = isGuru() ? 'rotasi' : 'stasiun', ttl = isGuru() ? 'Station Rotation' : 'Stasiun Saya', dsc = isGuru() ? 'Kelompok, jadwal, dan timer.' : 'Lihat stasiun dan tugas kelompokmu.';
           g.insertAdjacentHTML('beforeend', '<button class="menu-card c8" data-go="' + go + '" style="--i:20"><span class="mc-ic"><span class="mc-plate" style="font-size:2.2rem">🔄</span></span><b>' + ttl + '</b><span class="mc-d">' + dsc + '</span></button>');
         }
-        if (g && !t.content.querySelector('[data-go="misi_mandiri"]')) g.insertAdjacentHTML('beforeend', '<button class="menu-card c8" data-go="misi_mandiri" style="--i:21"><span class="mc-ic"><span class="mc-plate" style="font-size:2.2rem">📖</span></span><b>Misi Stasiun 1</b><span class="mc-d">Baca, eksplorasi, kuis, nilai otomatis.</span></button>');
-        if (g && !t.content.querySelector('[data-go="puzzle_stasiun"]')) g.insertAdjacentHTML('beforeend', '<button class="menu-card c8" data-go="puzzle_stasiun" style="--i:22"><span class="mc-ic"><span class="mc-plate" style="font-size:2.2rem">🧩</span></span><b>Puzzle Stasiun 2</b><span class="mc-d">Unduh PDF puzzle, petunjuk, dan ceklis.</span></button>');
-        if (g && !t.content.querySelector('[data-go="lkpd_detektif"]')) g.insertAdjacentHTML('beforeend', '<button class="menu-card c8" data-go="lkpd_detektif" style="--i:23"><span class="mc-ic"><span class="mc-plate" style="font-size:2.2rem">🕵️</span></span><b>LKPD Detektif Stasiun 3</b><span class="mc-d">Kartu detektif dan nilai kelompok.</span></button>');
+        if (g && !t.content.querySelector('[data-go="stasiun_hub"]')) g.insertAdjacentHTML('beforeend', '<button class="menu-card c8" data-go="stasiun_hub" style="--i:21"><span class="mc-ic"><span class="mc-plate" style="font-size:2.2rem">🧭</span></span><b>Stasiun 1 · 2 · 3</b><span class="mc-d">Misi mandiri, puzzle, dan LKPD Detektif.</span></button>');
         r.html = t.innerHTML;
       } catch (e) { console.warn('[rotasi]', e); }
       return r;
